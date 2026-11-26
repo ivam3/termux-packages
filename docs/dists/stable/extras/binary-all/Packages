@@ -1,18 +1,18 @@
 Package: acccheck
-Version: 0.2.1
+Version: 0.2.1-1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 2
-Depends: git, perl
+Depends: git, perl, samba
 Suggests: i-haklab
 Homepage: https://github.com/qashqao/acccheck
 Description: Windows SMB Password Dictionary Attack Tool.
-Filename: dists/stable/extras/binary-all/acccheck_0.2.1_all.deb
-Size: 1884
-MD5Sum: 3c46f34aefc001dc342ae87d227db9df
-SHA1: 8955e765538edfb0f75c09fa10f4abf1f8759b11
-SHA256: c9c5cfc4ffd715af7fe6aecd4b764739cf80b883780764e8b045a64c5ac5b4d7
-SHA512: e8df769025ebb5cb90d94ddb542891104258e2fa163970eea65341054372899e77a324707b809a1d79c17a3c80868cdda2c612e2974d863f9e408276f354b810
+Filename: dists/stable/extras/binary-all/acccheck_0.2.1-1_all.deb
+Size: 1880
+MD5Sum: 0d3fedd4c845ce7768ec527ff3909595
+SHA1: ef39ad2d2de4ab3402f112e7bd61d8088aab1370
+SHA256: 951fbde8b97c4eafea3916e5413a6c8acd7005c7101fe932762ffd46aefe21a5
+SHA512: df78f2f644e381e28716bc9d2c198a9d7a1c3179de30d82bac6eef6c17c8212a76ea445a8a216bb51ee489cc8a0fe3cadd308b6e293809a0f481859ff3c83dcd
 
 Package: adbfastboot
 Version: 1.0.41a-33.0.3f
@@ -399,7 +399,7 @@ SHA256: 115acf00c211ca2decc6379848336e43109619b321620cd3c32bf6f65337343d
 SHA512: 65fd549a7d8384cff34e70c8aa7b711c3ce855fc8ebfd82114e4fb7f7cae4f1dabfb650a0f788ef1061a2eb6e1f5e0e7f40f5616858305edf527153e03cedf87
 
 Package: engram
-Version: 3.6.2-2
+Version: 3.7.2-1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 1
@@ -407,12 +407,12 @@ Depends: git, golang, curl
 Suggests: i-haklab
 Homepage: https://github.com/Gentleman-Programming/engram
 Description: Persistent memory system for AI coding agents
-Filename: dists/stable/extras/binary-all/engram_3.6.2-2_all.deb
-Size: 2380
-MD5Sum: 227d0063177c819638cc56bba6c4eb7e
-SHA1: 7893b8dc1914949595da56747b98db376ac5de8f
-SHA256: 333f3efd91213ff377b3c76027f6c0e622f8d7e418f989c43b47ac630ee9773d
-SHA512: 6824ba334c2be373a5a9c047c433f83ff62a31b81c9ad0fb9886f9f0de2be7eed15f0b8478d9eec5333e730acbf2cf0887d47872ae4344462d5f2e9f16106c40
+Filename: dists/stable/extras/binary-all/engram_3.7.2-1_all.deb
+Size: 2376
+MD5Sum: ce2a3b9b8042dc77e8edf811504dd4b4
+SHA1: 77457eb8d82cfca35f63dbb6473d21fe78a2b6f4
+SHA256: 78ca358cc94d57df755b32212ad14cd11468df49ee33ebb5c21f4d5e716f667c
+SHA512: 7b4541ad54323c5c0cd2a8350de9d45c8deb85301280e3339082fcfa884eb77892effff626e7ab32b14d2be23f930bb934f834d33df564a810a48042eb2d1220
 
 Package: enum4linux-ng
 Version: 1.3.10
@@ -815,20 +815,20 @@ SHA256: 7314363d3c2ea23da381084bc93d3036961f143a20917f3e61e5ab8fe9c374f6
 SHA512: b6fd9867e1d15bd89b2276105215ffc2079ed00a2c00f7e99f8bf70bc99e6be3a000d2f1936eee7258ab9ae456d8a921aea1267850a0a61cdbb73e278379fb9c
 
 Package: i-haklab
-Version: 3.13.34
+Version: 3.13.35
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 26172
+Installed-Size: 26177
 Depends: x11-repo, termux-api, termux-elf-cleaner, termux-tools, termux-gui-package, tur-repo, util-linux, lsd, apr, which, apr-util, autoconf, axel, bat, bc, binutils, fontconfig-utils, bison, clang, coreutils, curl, debianutils, dnsutils, dos2unix, duf, execline, fd, file, findutils, fish, fzf, gawk, git, glibc-repo, glow, golang, gpgme, irssi, jq, libassuan, libcaca, libffi, libgcrypt, libgmp, libgpg-error, libgrpc, libiconv, libmpc, libmpc-static, libmpfr, libmpfr-static, libpcap, libsodium, libsodium-static, libsqlite, libtool, libxml2, libxml2-utils, gnupg, make, mandoc, megatools, mlocate, ncurses, ncurses-utils, neofetch, ninja, nodejs-lts, ollama, openssh, openssl, openssl-tool, php, php-apache, pkg-config, procps, pv, python, python-pip, readline, ripgrep, rust, sqlite, strace, tar, tor, torsocks, translate-shell, ttyd, unzip, wget, yazi, zip, zlib
 Suggests: openjdk-17, perl, ruby
 Homepage: https://github.com/ivam3/i-Haklab
 Description: Hacking lab containing an extensive suite of open source tools ported to Termux focused on programming, develop, pentesting, scan/find/explotation/post-explotation of vulnerabilities
-Filename: dists/stable/extras/binary-all/i-haklab_3.13.34_all.deb
-Size: 3758052
-MD5Sum: 0df9a84d9e265398a56eef0f08278d48
-SHA1: eefe46ce9ae760e3cd47b973e9eea56585dd3f1b
-SHA256: baa2984befd646222b74c44414cf5e2434262c38983474de14cebfa187d1332a
-SHA512: 8c4b8e57df9508c66523ff54b59fca940c4ad486a096f1eaa1a2303edc2cd02da7531dc9ca5baf697fef1f2746c8053643eec147f235f55a7964de35cf3b5f10
+Filename: dists/stable/extras/binary-all/i-haklab_3.13.35_all.deb
+Size: 3760016
+MD5Sum: 3c3393284e042f15738802244a22fd0f
+SHA1: 54afa9df73519777e42c3d495927b55ac93bb4cf
+SHA256: 14214241295b596f0eae95fadf6e9bcaf1344cac086b0e2081573cc56c206c18
+SHA512: 51253ccb1a6806b0c9e4d6fef7c8f0b9e2ae3f410b64ab56748047de2e8668b3e9829ae18ea1edf650e5bb505d475d4dba3a4a0bd1f01feab7b3f8ccdf093b4f
 
 Package: infoga
 Version: 1.0
@@ -1389,36 +1389,36 @@ SHA256: 1309131aaaae9947ee5e8d224857b0c24ad6832d6b4d1baa4b190222242ffe00
 SHA512: 627013e6a0527c5ddd48f9f4b1f901f274d2fd919d7ce3b45280adea625602803ab269331b02473a833e8a041808cfb112e9dc9ec19f662e385344fcbdb7f14a
 
 Package: termux-docker-qemu
-Version: 0.9.5
+Version: 0.10.1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 8
-Depends: openssh, wget, samba, procps, net-tools, xorg-xrandr, xfwm4, xdotool, termux-x11-nightly, qemu-utils, qemu-common, qemu-system-x86-64
+Installed-Size: 21
+Depends: openssh, wget, samba, procps, coreutils, xorg-xrandr, xfwm4, xdotool, termux-x11-nightly, qemu-utils, qemu-common, qemu-system-x86-64
 Suggests: i-haklab
 Homepage: https://www.docker.com/products/docker-desktop/
-Description: Manage docker containers from linux x86, x86_64, armv7 and aarch64 virtual machines using QEMU (Quick EMUlator)
-Filename: dists/stable/extras/binary-all/termux-docker-qemu_0.9.5_all.deb
-Size: 6140
-MD5Sum: 19ec9ea4fcdaf51c36fda2b317ed1723
-SHA1: 6564bc9fafff67685c60f789e9e8aebca242d958
-SHA256: 92cb5a98ad08116cd18a53ba7d40c5ebd363d5d38c6a5f36e79032e2c8b659b2
-SHA512: 539902e8aa75cf985f523bcdada5a1f3d7528e64f8f5afb5f3434c2ce1b490d9c6c020196f019340fbfffb366ca6fd5bbdac51f871b4e9917d9b8f818c7dafba
+Description: Manage Docker containers from Linux x86, x86_64, ARMv7 and AArch64 virtual machines using QEMU (Quick EMUlator)
+Filename: dists/stable/extras/binary-all/termux-docker-qemu_0.10.1_all.deb
+Size: 11124
+MD5Sum: 1fc5d2e10b5262ff795717d4293c8d0f
+SHA1: b970300ca9bd0ab1a2b5be4ea0ffe84dd5c4fe25
+SHA256: b5c480619e0036549acc661084f1f83715b6f9f037157e0745bb039f11603502
+SHA512: e4e9acb4a2461c7322df6aced25a3a070161d0a2236b976c738d9e7c16480b3102a237147a60ae822e1b2777ae085b3b9e2f7289dfcec1d5564b9454b2e4c49b
 
 Package: termux-oracle-skill
-Version: 0.4.2
+Version: 0.5.0
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 6
+Installed-Size: 23
 Depends: git, tar, curl, wget, termux-api, termux-tools, termux-services, termux-exec
 Suggests: i-haklab, antigravity-cli, opencode, claude-code, codebuff, freebuff, openclaw, mimocode, mistral-vibe, zcode
 Homepage: https://github.com/ivam3/termux-oracle
 Description: A termux skill for AI coding agents with all context about termux, i-Haklab and Ivam3 termux-packages.
-Filename: dists/stable/extras/binary-all/termux-oracle-skill_0.4.2_all.deb
-Size: 4552
-MD5Sum: 9f1bb5506b75ee593872554938e53413
-SHA1: 0a2454d4e7af3503be674b0b9110ba6110c593b1
-SHA256: 7fefe92b06d8e3ff3a534568e3c4edbea2f12028edab7808160bac9c0680ca0c
-SHA512: 61f957e5cb401a6fc74356ccf60487a5eb2ba9b81b0dab9ca53c111e79088d71f0b0c630ee8cc0039b9dd5fc1a236746fd86335f942cf1e66b850f5c5086485e
+Filename: dists/stable/extras/binary-all/termux-oracle-skill_0.5.0_all.deb
+Size: 10348
+MD5Sum: 43c521472ed025ee8bf19952c6c5d553
+SHA1: ae2827e36581a456d8f1577baf826af899e584d4
+SHA256: 6cde226d25e74eb671ea47151b148371d7f26376bb5cb6288a9e7e5bd96f0bf7
+SHA512: a365079f85660fd947617f5e82821ab0768a73fc2b60466670629c9baab766a9620b99525ddf25e8877e7ceb5e4e390ed464185a91382526d2ea5fb357ec7806
 
 Package: unshc
 Version: 0.1

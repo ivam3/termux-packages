@@ -1,4 +1,39 @@
 #!/data/data/com.termux/files/usr/bin/bash
+# termux-docker-qemu - boot an x86_64 Alpine VM with QEMU from Termux.
+#
+# The defaults below are chosen to work on any Android device: the guest is
+# sized from the memory the kernel reports (including swap/zram), never from
+# a hardcoded amount. Override anything with environment variables.
+#
+# Environment overrides:
+#   QEMU_CPU         CPU model (default: SSE4.x, AVX disabled)
+#   QEMU_RAM         guest RAM in MiB (default: half of MemTotal+SwapTotal, max 12288)
+#   QEMU_SMP         vCPUs (default: min(nproc, 4))
+#   QEMU_BIND        address for port forwards / VNC (default 127.0.0.1)
+#   QEMU_NET         SLIRP guest network (default 10.0.2.0/24)
+#   QEMU_DHCPSTART   first DHCP lease (default <net>.15)
+#   QEMU_CACHE       disk cache: writeback (default) | unsafe | none
+#   QEMU_EXTRA_ARGS  extra arguments for qemu-system-x86_64
+#   QEMU_SSH_PORT    forwarded SSH port (default 2222)
+#   QEMU_HTTP_PORT   forwarded HTTP port (guest 80, default 8080)
+#   QEMU_FTP_PORT    forwarded FTP port (guest 21, default 2121)
+#   QEMU_APP_PORT    forwarded app port (guest 8000, default 8000)
+#   QEMU_VNC_PORT    forwarded guest VNC port (guest 5900, default 5900)
+#   QEMU_SOCKS_PORT  forwarded SOCKS port (guest 1080, default 1080)
+#   QEMU_SSH_USER    SSH user (default root)
+#   QEMU_SSH_KEY     private key for the ssh subcommand (default ~/.ssh/id_alpine_qemu)
+#   QEMU_PRINT=1     print the generated qemu command and exit
+#
+# Usage:
+#   termux-docker-qemu <os>
+#   termux-docker-qemu <os> x11 [vnc|sdl|tcp]
+#   termux-docker-qemu <os> ssh [command...]
+#   termux-docker-qemu <os> snapshot [name]
+#   termux-docker-qemu <os> snapshots
+#   termux-docker-qemu <os> restore <name>
+#   termux-docker-qemu <os> snapshot-delete <name>
+#   termux-docker-qemu ssh-setup [os]
+
 # COLORS
 W="\e[0m"
 R="\e[31m"
@@ -6,11 +41,86 @@ G="\e[32m"
 Y="\e[33m"
 B="\e[34m"
 
-mRAM="12288"
 DISPLAY_NUM=":0"
 base_path="${HOME}/.local/share/termux-docker-qemu"
 XRES=""
 YRES=""
+
+die() { echo -e "${R}E: $*${W}" >&2; exit 7; }
+is_uint() { [[ "$1" =~ ^[0-9]+$ ]]; }
+
+# --- Memory detection -----------------------------------------------------
+# MemTotal is physical RAM, SwapTotal is zram/swap. Both are read from
+# /proc/meminfo so the guest scales with the device (a 4 GiB phone gets a
+# small guest, a 24 GiB device with zram gets a bigger one).
+_phys_mb=$(awk '/^MemTotal:/{printf "%d", $2/1024; exit}' /proc/meminfo 2>/dev/null)
+[[ "$_phys_mb" =~ ^[0-9]+$ ]] || _phys_mb=2048
+_total_mb=$(awk '/^MemTotal:/{t+=$2} /^SwapTotal:/{t+=$2} END{printf "%d", t/1024}' /proc/meminfo 2>/dev/null)
+[[ "$_total_mb" =~ ^[0-9]+$ ]] || _total_mb=$_phys_mb
+
+if [[ -z "${QEMU_RAM:-}" ]]; then
+    QEMU_RAM=$(( _total_mb / 2 ))
+    (( QEMU_RAM < 1024 )) && QEMU_RAM=1024
+    (( QEMU_RAM > 12288 )) && QEMU_RAM=12288
+fi
+
+# TCG does not scale with many vCPUs; more than 4 only adds contention.
+if [[ -z "${QEMU_SMP:-}" ]]; then
+    QEMU_SMP=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)
+    (( QEMU_SMP > 4 )) && QEMU_SMP=4
+    (( QEMU_SMP < 1 )) && QEMU_SMP=1
+fi
+
+# Guest CPU. qemu64 lacks SSSE3/SSE4.1 by default, and in QEMU SSE4.2 does
+# NOT imply SSE4.1 (they are independent CPUID bits). Without SSE4.1 the
+# guest ends up in a combination that cannot exist in real hardware, and any
+# binary using SSE4.1 (opencode/Bun, parts of Firefox, ...) dies with
+# "Illegal instruction". AVX/AVX2 is intentionally not advertised: TCG's AVX2
+# emulation is incomplete and triggers SIGILL; without AVX the software falls
+# back to the SSE paths, which are correctly emulated.
+# Use QEMU_CPU=max if a workload really needs AVX.
+CPU_MODEL="${QEMU_CPU:-qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt}"
+
+# Port forwards and VNC listen on loopback by default, so the guest is not
+# exposed to the local network. Set QEMU_BIND=0.0.0.0 for remote access.
+QEMU_BIND="${QEMU_BIND:-127.0.0.1}"
+
+# Guest SLIRP network. Do not reuse the LAN subnet: if the guest believes
+# 192.168.1.x is its own network it will not reach real LAN hosts (it tries
+# ARP instead of going out through QEMU's NAT).
+QEMU_NET="${QEMU_NET:-10.0.2.0/24}"
+QEMU_DHCPSTART="${QEMU_DHCPSTART:-${QEMU_NET%.*}.15}"
+
+# writeback honours flushes. "unsafe" is faster but can corrupt the qcow2 if
+# Android kills QEMU.
+QEMU_CACHE="${QEMU_CACHE:-writeback}"
+
+# Extra qemu arguments. Word-splitting is intentional (escape hatch).
+QEMU_EXTRA_ARGS="${QEMU_EXTRA_ARGS:-}"
+
+# SSH access to the guest.
+QEMU_SSH_USER="${QEMU_SSH_USER:-root}"
+QEMU_SSH_KEY="${QEMU_SSH_KEY:-$HOME/.ssh/id_alpine_qemu}"
+
+# Host ports forwarded into the guest (host -> guest). The guest side is
+# fixed; the host side can be changed to avoid clashes with other services.
+QEMU_SSH_PORT="${QEMU_SSH_PORT:-2222}"
+QEMU_HTTP_PORT="${QEMU_HTTP_PORT:-8080}"
+QEMU_FTP_PORT="${QEMU_FTP_PORT:-2121}"
+QEMU_APP_PORT="${QEMU_APP_PORT:-8000}"
+QEMU_VNC_PORT="${QEMU_VNC_PORT:-5900}"
+QEMU_SOCKS_PORT="${QEMU_SOCKS_PORT:-1080}"
+
+is_port() { is_uint "$1" && (( $1 >= 1 && $1 <= 65535 )); }
+
+# Validate numeric overrides early, before touching the disk.
+is_uint "$QEMU_RAM" || die "QEMU_RAM must be an integer number of MiB (got '$QEMU_RAM')"
+is_uint "$QEMU_SMP" || die "QEMU_SMP must be an integer (got '$QEMU_SMP')"
+(( QEMU_SMP >= 1 )) || die "QEMU_SMP must be >= 1"
+for _var in QEMU_SSH_PORT QEMU_HTTP_PORT QEMU_FTP_PORT QEMU_APP_PORT QEMU_VNC_PORT QEMU_SOCKS_PORT; do
+    is_port "${!_var}" || die "$_var must be a TCP port in 1-65535 (got '${!_var}')"
+done
+unset _var
 
 # Defaults (headless)
 os=""
@@ -20,46 +130,170 @@ VGA="-vga none"
 
 show_usage() {
     echo -e "\e[33mUsage:\e[0m termux-docker-qemu <os>"
-    echo "       termux-docker-qemu <os> x11"
-    echo "       termux-docker-qemu <os> x11 vnc|sdl|tcp"
+    echo "       termux-docker-qemu <os> x11 [vnc|sdl|tcp]"
+    echo "       termux-docker-qemu <os> ssh [command...]"
+    echo "       termux-docker-qemu <os> snapshot [name]"
+    echo "       termux-docker-qemu <os> snapshots"
+    echo "       termux-docker-qemu <os> restore <name>"
+    echo "       termux-docker-qemu <os> snapshot-delete <name>"
+    echo "       termux-docker-qemu ssh-setup [os]"
+    echo
+    echo -e "\e[33mEnvironment:\e[0m QEMU_CPU QEMU_RAM QEMU_SMP QEMU_BIND QEMU_NET"
+    echo "             QEMU_DHCPSTART QEMU_CACHE QEMU_EXTRA_ARGS"
+    echo "             QEMU_SSH_PORT QEMU_HTTP_PORT QEMU_FTP_PORT QEMU_APP_PORT"
+    echo "             QEMU_VNC_PORT QEMU_SOCKS_PORT QEMU_SSH_USER QEMU_SSH_KEY"
+    echo "             QEMU_PRINT"
+}
+
+ssh_connect() {
+    local host="$QEMU_BIND"
+    [[ "$host" == "0.0.0.0" ]] && host="127.0.0.1"
+
+    if ! (exec 3<>"/dev/tcp/${host}/${QEMU_SSH_PORT}") 2>/dev/null; then
+        echo -e "${R}E: nothing is listening on ${host}:${QEMU_SSH_PORT}.${W}" >&2
+        echo -e "${Y}   Start the VM first: termux-docker-qemu ${os:-alpine}${W}" >&2
+        exit 6
+    fi
+
+    local ssh_opts=(-p "$QEMU_SSH_PORT" -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR)
+    if [[ -f "$QEMU_SSH_KEY" ]]; then
+        ssh_opts+=(-i "$QEMU_SSH_KEY" -o IdentitiesOnly=yes)
+    fi
+
+    exec ssh "${ssh_opts[@]}" "${QEMU_SSH_USER}@${host}" "$@"
+}
+
+# The key pair belongs to the device, not to the package: it is created on
+# demand so a first-time user gets a real key to authorize instead of a
+# placeholder. Nothing is baked into the .deb, so no two users share a key.
+# Never prints the private half; failures just fall back to the placeholder.
+ensure_ssh_key() {
+    [[ -f "${QEMU_SSH_KEY}.pub" ]] && return 0
+
+    if ! command -v ssh-keygen >/dev/null 2>&1; then
+        echo -e "${Y}[!] ssh-keygen not found: install it with 'pkg install openssh'.${W}" >&2
+        echo -e "${Y}    Then create a key, e.g. ssh-keygen -t ed25519 -f ${QEMU_SSH_KEY}${W}" >&2
+        return 1
+    fi
+
+    local keydir
+    keydir="$(dirname "$QEMU_SSH_KEY")"
+    if [[ ! -d "$keydir" ]]; then
+        mkdir -p "$keydir" && chmod 700 "$keydir"
+    fi
+
+    if [[ -e "$QEMU_SSH_KEY" ]]; then
+        # Private key without its .pub: derive the public half rather than
+        # re-keying. An encrypted or corrupt key fails here and we keep going.
+        if ssh-keygen -y -P "" -f "$QEMU_SSH_KEY" >"${QEMU_SSH_KEY}.pub" 2>/dev/null; then
+            echo -e "${G}[+] Derived ${QEMU_SSH_KEY}.pub from the existing private key.${W}"
+        else
+            rm -f "${QEMU_SSH_KEY}.pub"
+            echo -e "${Y}[!] $QEMU_SSH_KEY exists but its public half could not be read${W}" >&2
+            echo -e "${Y}    (encrypted key? move it aside or set QEMU_SSH_KEY).${W}" >&2
+            return 1
+        fi
+    elif ssh-keygen -q -t ed25519 -N "" -C "termux-docker-qemu" -f "$QEMU_SSH_KEY"; then
+        echo -e "${G}[+] Generated a new SSH key for this device: ${QEMU_SSH_KEY} (ed25519, no passphrase)${W}"
+    else
+        echo -e "${Y}[!] ssh-keygen failed for $QEMU_SSH_KEY; paste your own public key below.${W}" >&2
+        return 1
+    fi
+
+    chmod 600 "$QEMU_SSH_KEY" 2>/dev/null || true
+    chmod 644 "${QEMU_SSH_KEY}.pub" 2>/dev/null || true
+    return 0
+}
+
+ssh_setup() {
+    ensure_ssh_key || true
+
+    echo -e "${G}[+] Authorize this key inside the guest (QEMU console):${W}"
+    echo
+    echo "  apk add openssh"
+    echo "  mkdir -p /root/.ssh && chmod 700 /root/.ssh"
+    if [[ -f "${QEMU_SSH_KEY}.pub" ]]; then
+        echo "  echo '$(cat "${QEMU_SSH_KEY}.pub")' >> /root/.ssh/authorized_keys"
+    else
+        echo "  echo 'PASTE_YOUR_PUBLIC_KEY_HERE' >> /root/.ssh/authorized_keys"
+    fi
+    echo "  chmod 600 /root/.ssh/authorized_keys"
+    echo "  rc-update add sshd && rc-service sshd restart"
+    echo
+    echo -e "${G}[+] Then, from Termux:${W} termux-docker-qemu ${os:-alpine} ssh"
+}
+
+# Internal qcow2 snapshots. They are cheap (copy-on-write) and let users roll
+# back after a bad guest upgrade without touching the host package.
+snapshot_cmd() {
+    local action="$1" img name
+    shift
+    img="$base_path/$os/$os.qcow2"
+
+    [[ -f "$img" ]] || die "disk image not found: $img"
+    command -v qemu-img >/dev/null 2>&1 || die "qemu-img not found (pkg install qemu-utils)"
+    if pgrep -f -- "(^|/)qemu-system-x86_64 .*-name termux-docker-qemu-${os}([[:space:]]|$)" >/dev/null 2>&1; then
+        die "the VM is running; stop it first: termux-docker-qemu ${os}"
+    fi
+
+    case "$action" in
+        snapshot)
+            name="${1:-snap-$(date +%Y%m%d-%H%M%S)}"
+            qemu-img snapshot -c "$name" "$img" || die "could not create snapshot '$name'"
+            echo -e "${G}[+] Snapshot created: ${name}${W}"
+            ;;
+        snapshots)
+            qemu-img snapshot -l "$img"
+            ;;
+        restore)
+            [[ -n "${1:-}" ]] || die "usage: termux-docker-qemu ${os} restore <snapshot>"
+            qemu-img snapshot -a "$1" "$img" || die "could not restore snapshot '$1'"
+            echo -e "${G}[+] Snapshot restored: $1${W}"
+            ;;
+        snapshot-delete)
+            [[ -n "${1:-}" ]] || die "usage: termux-docker-qemu ${os} snapshot-delete <snapshot>"
+            qemu-img snapshot -d "$1" "$img" || die "could not delete snapshot '$1'"
+            echo -e "${G}[-] Snapshot deleted: $1${W}"
+            ;;
+    esac
 }
 
 choose_x11_mode() {
     local choice
     echo
     echo "┌─────────────────────────────────────────┐"
-    echo "│   termux-docker-qemu - Modo Grafico     │"
-    echo "│   Sistema: $os                       │"
+    echo "│   termux-docker-qemu - Graphics mode    │"
+    echo "│   System: $os"
     echo "├─────────────────────────────────────────┤"
-    echo "│  1) SDL         - Renderizado virtio-gl │"
+    echo "│  1) SDL         - virtio-gl rendering   │"
     echo "│     (DISPLAY=:0 + Termux:X11)           │"
-    echo "│  2) VNC         - Puerto 5900           │"
-    echo "│     (Requiere RealVNC viewer app)       │"
-    echo "│  3) TCP Bridge  - Direct X11 Socket     │"
+    echo "│  2) VNC         - port 5900             │"
+    echo "│     (RealVNC viewer app required)       │"
+    echo "│  3) TCP Bridge  - direct X11 socket     │"
     echo "│     (socat + DISPLAY=10.0.2.2:0)        │"
     echo "└─────────────────────────────────────────┘"
-    read -p $'\e[33mSelecciona una opcion [1-3]:\e[0m ' choice
+    read -p $'\e[33mSelect an option [1-3]:\e[0m ' choice
     case "$choice" in
         1|sdl) graphic_mode="sdl" ;;
         2|vnc) graphic_mode="vnc" ;;
         3|tcp) graphic_mode="tcp" ;;
-        *) echo -e "${R}Opcion invalida${W}"; exit 5 ;;
+        *) echo -e "${R}Invalid option${W}" >&2; exit 5 ;;
     esac
 }
 
 ensure_termux_x11() {
     if ! pgrep -f "com.termux.x11" &>/dev/null; then
-        echo -e "${G}[+] Abriendo app Termux:X11...${W}"
+        echo -e "${G}[+] Opening Termux:X11 app...${W}"
         am start -n com.termux.x11/com.termux.x11.MainActivity 2>/dev/null || true
     fi
 
     if ! pgrep -f "termux-x11 ${DISPLAY_NUM}" &>/dev/null; then
-        echo -e "${G}[+] Iniciando servidor termux-x11 en ${DISPLAY_NUM}...${W}"
+        echo -e "${G}[+] Starting termux-x11 server on ${DISPLAY_NUM}...${W}"
         termux-x11 "${DISPLAY_NUM}" & 2>/dev/null
         for i in 1 2 3 4 5; do
             [[ -e "/tmp/.X11-unix/X${DISPLAY_NUM#:}" ]] && break
             sleep 1
-        done 
+        done
         xfwm4 --display=${DISPLAY_NUM} & >/dev/null
     fi
 }
@@ -68,16 +302,18 @@ setup_termux_x11_tcp() {
     ensure_termux_x11
     local x11_socket="${PREFIX}/tmp/.X11-unix/X${DISPLAY_NUM#:}"
     if ! pgrep -f "socat.*LISTEN:6000" &>/dev/null; then
-        echo -e "${G}[+] Iniciando bridge socat TCP 6000 -> ${x11_socket}...${W}"
+        echo -e "${G}[+] Starting socat bridge TCP 6000 -> ${x11_socket}...${W}"
         socat TCP-LISTEN:6000,fork,reuseaddr UNIX-CONNECT:"${x11_socket}" &>/dev/null &
     fi
-    host_ip="${ipnet}2"
+    # The host (Termux) is the SLIRP gateway: <net>.2
+    local net_prefix="${QEMU_NET%/*}"
+    host_ip="${net_prefix%.*}.2"
     [[ -d "$mnt" ]] || mkdir -p "$mnt"
     echo "export DISPLAY=${host_ip}:0" > "$mnt/x11_env.sh" 2>/dev/null || true
     XorCLi="-nographic"
     VGA="-vga none"
-    echo -e "${G}[+] Modo TCP Bridge listo (socat TCP:6000)${W}"
-    echo -e "${Y}[!] En Alpine ejecuta: source /termux2alpine/x11_env.sh (o export DISPLAY=${host_ip}:0)${W}"
+    echo -e "${G}[+] TCP bridge ready (socat TCP:6000)${W}"
+    echo -e "${Y}[!] Inside Alpine run: source /termux2alpine/x11_env.sh (or export DISPLAY=${host_ip}:0)${W}"
 }
 
 setup_termux_x11() {
@@ -91,23 +327,57 @@ setup_termux_x11() {
 
     if [[ -n "$XRES" && -n "$YRES" ]]; then
         VGA="-device virtio-vga-gl,xres=$XRES,yres=$YRES"
-        echo -e "${G}[+] Resolution detectada: ${XRES}x${YRES}${W}"
+        echo -e "${G}[+] Detected resolution: ${XRES}x${YRES}${W}"
     else
         VGA="-device virtio-vga-gl"
-        echo -e "${Y}[!] No se pudo detectar resolution, usando virtio por defecto${W}"
+        echo -e "${Y}[!] Could not detect resolution, using virtio default${W}"
     fi
 
-    echo -e "${G}[+] Modo SDL listo (fullscreen nativo, DISPLAY=${DISPLAY_NUM})${W}"
+    echo -e "${G}[+] SDL mode ready (native fullscreen, DISPLAY=${DISPLAY_NUM})${W}"
 }
 
 # --- Argument parsing ---
-# termux-docker-qemu <os>                    -> headless
-# termux-docker-qemu <os> x11                -> menu interactivo
-# termux-docker-qemu <os> x11 vnc            -> VNC
-# termux-docker-qemu <os> x11 sdl            -> SDL (termux-x11)
-# termux-docker-qemu <os> x11 tcp            -> TCP Direct Bridge (socat)
+# termux-docker-qemu <os>                    -> headless serial console
+# termux-docker-qemu <os> x11                -> interactive graphics menu
+# termux-docker-qemu <os> x11 vnc            -> VNC on 5900
+# termux-docker-qemu <os> x11 sdl            -> SDL through termux-x11
+# termux-docker-qemu <os> x11 tcp            -> direct X11 bridge (socat)
+# termux-docker-qemu <os> ssh                -> SSH into the guest
+# termux-docker-qemu ssh-setup               -> create the key if missing, print authorization steps
+
+case "${1:-}" in
+    -h|--help|help)
+        show_usage
+        exit 0
+        ;;
+    ssh)
+        os="${2:-alpine}"
+        shift $(( $# >= 2 ? 2 : 1 ))
+        ssh_connect "$@"
+        ;;
+    ssh-setup)
+        os="${2:-alpine}"
+        ssh_setup
+        exit 0
+        ;;
+esac
 
 os="$1"
+
+# Snapshot management operates on the disk image, not on a running VM.
+case "${2:-}" in
+    snapshot|snapshots|restore|snapshot-delete)
+        _action="$2"
+        shift 2
+        snapshot_cmd "$_action" "$@"
+        exit 0
+        ;;
+esac
+
+if [[ "${2:-}" == "ssh" ]]; then
+    shift 2 2>/dev/null || true
+    ssh_connect "$@"
+fi
 
 if [[ "$2" == "x11" ]]; then
     case "$3" in
@@ -115,7 +385,7 @@ if [[ "$2" == "x11" ]]; then
         sdl)            graphic_mode="sdl" ;;
         tcp)            graphic_mode="tcp" ;;
         "")             graphic_mode="menu" ;;
-        *)              echo -e "${R}E: Modo grafico invalido: $3${W}"; exit 5 ;;
+        *)              echo -e "${R}E: invalid graphics mode: $3${W}" >&2; exit 5 ;;
     esac
 fi
 
@@ -129,78 +399,120 @@ fi
 mnt="$base_path/$os/termux2$os"
 
 if [[ -d "$base_path/$os" ]]; then
-    cd "$base_path/$os"
+    cd "$base_path/$os" || die "cannot enter $base_path/$os"
     [[ -d "$mnt" ]] || mkdir -p "$mnt"
 else
-    echo -en $R"E:$W $(basename $0) PATH missing ...$Y Aborting.$W"
-    exit 2
+    die "$(basename "$0"): missing data path $base_path/$os"
 fi
 
 if [[ -f "$os.qcow2" ]]; then
     DISK_IMG="$os.qcow2"
     DISK_FMT="qcow2"
 else
-    echo -e $R"E: No se encontro la imagen $os.qcow2$W"
-    exit 4
+    die "disk image not found: $base_path/$os/$os.qcow2"
 fi
 
-ipnet=$(ifconfig 2>/dev/null|grep -oE '([0-9]{1,3}\.){3}'|grep -v 255|grep -v 127|tail -n 1)
-[[ -z "$ipnet" ]] && ipnet="10.0.2."
+command -v qemu-system-x86_64 >/dev/null 2>&1 || \
+    die "qemu-system-x86_64 not found (pkg install qemu-system-x86-64-headless)"
+
+EFI_FW="${PREFIX}/share/qemu/edk2-x86_64-code.fd"
+[[ -r "$EFI_FW" ]] || die "UEFI firmware not found: $EFI_FW"
 
 # --- Apply display mode ---
 if [[ "$graphic_mode" == "vnc" ]]; then
-    XorCLi="-vnc $DISPLAY_NUM"
+    XorCLi="-vnc ${QEMU_BIND}:${DISPLAY_NUM#:}"
     VGA="-vga virtio"
+    if [[ "$QEMU_VNC_PORT" == "$(( 5900 + ${DISPLAY_NUM#:} ))" ]]; then
+        echo -e "${Y}[!] Guest VNC forward disabled: QEMU itself listens on ${QEMU_BIND}:$(( 5900 + ${DISPLAY_NUM#:} )).${W}"
+        echo -e "${Y}    Set QEMU_VNC_PORT to another port if you also need the in-guest VNC server.${W}"
+        QEMU_VNC_PORT=""
+    fi
 elif [[ "$graphic_mode" == "sdl" ]]; then
     setup_termux_x11
 elif [[ "$graphic_mode" == "tcp" ]]; then
     setup_termux_x11_tcp
 fi
 
+# --- Port forwarding -------------------------------------------------------
+# hostfwd only opens host -> guest rules. Services inside the guest must
+# listen on 0.0.0.0 to be reachable through them.
+fwd=(
+    "tcp:${QEMU_BIND}:${QEMU_HTTP_PORT}-:80"
+    "tcp:${QEMU_BIND}:${QEMU_SSH_PORT}-:22"
+    "tcp:${QEMU_BIND}:${QEMU_FTP_PORT}-:21"
+    "tcp:${QEMU_BIND}:${QEMU_APP_PORT}-:8000"
+    "tcp:${QEMU_BIND}:${QEMU_SOCKS_PORT}-:1080"
+)
+[[ -n "$QEMU_VNC_PORT" ]] && fwd+=("tcp:${QEMU_BIND}:${QEMU_VNC_PORT}-:5900")
+
+hostfwd_opts=""
+for _rule in "${fwd[@]}"; do
+    hostfwd_opts+=",hostfwd=${_rule}"
+done
+unset _rule
+
+# QEMU only warns when a forward cannot be bound and keeps running, so tell
+# the user explicitly instead of letting them debug a dead port later.
+port_in_use() {
+    local host="$QEMU_BIND"
+    [[ "$host" == "0.0.0.0" ]] && host="127.0.0.1"
+    (exec 3<>"/dev/tcp/${host}/$1") 2>/dev/null
+}
+check_host_ports() {
+    local port
+    for _rule in "${fwd[@]}"; do
+        port="${_rule#tcp:${QEMU_BIND}:}"
+        port="${port%%-*}"
+        if port_in_use "$port"; then
+            echo -e "${Y}[!] Host port ${port} is already in use: that forward will fail.${W}" >&2
+        fi
+    done
+}
+
+# --- QEMU arguments (shared by every mode) --------------------------------
+qemu_args=(
+    -machine q35
+    -name "termux-docker-qemu-$os"
+    -m "$QEMU_RAM"
+    -smp "$QEMU_SMP"
+    -cpu "$CPU_MODEL"
+    -usb
+    -device usb-tablet
+    -device virtio-rng-pci
+    -drive "if=pflash,format=raw,read-only=on,file=$EFI_FW"
+    -device virtio-blk-pci,drive=drive0,bootindex=0
+    -drive "file=$DISK_IMG,if=none,id=drive0,format=$DISK_FMT,discard=on,cache=$QEMU_CACHE"
+    -netdev "user,id=n1,net=${QEMU_NET},dhcpstart=${QEMU_DHCPSTART}${hostfwd_opts}"
+    -device virtio-net-pci,netdev=n1
+    -virtfs "local,path=$mnt,mount_tag=termux2$os,security_model=passthrough"
+)
+
+# QEMU_EXTRA_ARGS is split on purpose (escape hatch for one-off flags).
+[[ -n "$QEMU_EXTRA_ARGS" ]] && qemu_args+=( $QEMU_EXTRA_ARGS )
+
 case "$os" in
   alpine)
       stty size > "$mnt/screen.txt" 2>/dev/null
-      ipnet=$(ifconfig 2>/dev/null|grep -oE '([0-9]{1,3}\.){3}'|grep -v 255|grep -v 127|tail -n 1)
-      [[ -z "$ipnet" ]] && ipnet="10.0.2."
 
-      echo -e "$G[+] Iniciando Alpine (VirtIO Boost)$W"
+      echo -e "$G[+] Starting Alpine (VirtIO Boost)$W"
+      echo -e "${B}[i] CPU=${CPU_MODEL} RAM=${QEMU_RAM}MiB SMP=${QEMU_SMP}${W}"
+      if (( QEMU_RAM > _phys_mb )); then
+          echo -e "${Y}[!] Guest RAM (${QEMU_RAM} MiB) exceeds physical RAM (${_phys_mb} MiB): the host will swap, expect slowdowns.${W}"
+      fi
+
+      if [[ "${QEMU_PRINT:-0}" == "1" ]]; then
+          printf 'qemu-system-x86_64'
+          printf ' %q' "${qemu_args[@]}" $VGA $XorCLi
+          printf '\n'
+          exit 0
+      fi
+
+      check_host_ports
 
       if [[ "$XorCLi" == "-nographic" ]]; then
-          qemu-system-x86_64 \
-              -machine q35 \
-              -m $mRAM \
-              -smp cpus=$(nproc) \
-              -cpu qemu64,+avx,+avx2 \
-              $VGA \
-              -full-screen \
-              -usb \
-              -device usb-tablet \
-              -device virtio-rng-pci \
-              -drive if=pflash,format=raw,read-only=on,file=${PREFIX}/share/qemu/edk2-x86_64-code.fd \
-              -device virtio-blk-pci,drive=drive0,bootindex=0 \
-              -drive file="$DISK_IMG",if=none,id=drive0,format=$DISK_FMT,discard=on,cache=unsafe \
-              -netdev user,id=n1,net=${ipnet}0/24,dhcpstart=${ipnet}9,hostfwd=tcp::8080-:80,hostfwd=tcp::2222-:22,hostfwd=tcp::2121-:21,hostfwd=tcp::8000-:8000,hostfwd=tcp::5900-:5900,hostfwd=tcp::1080-:1080 \
-              -device virtio-net-pci,netdev=n1 \
-              -virtfs local,path="$mnt",mount_tag=termux2$os,security_model=passthrough \
-              $XorCLi
+          qemu-system-x86_64 "${qemu_args[@]}" $VGA $XorCLi
       else
-          qemu-system-x86_64 \
-              -machine q35 \
-              -m $mRAM \
-              -smp cpus=$(nproc) \
-              -cpu qemu64,+avx,+avx2 \
-              $VGA \
-              -full-screen \
-              -usb \
-              -device usb-tablet \
-              -device virtio-rng-pci \
-              -drive if=pflash,format=raw,read-only=on,file=${PREFIX}/share/qemu/edk2-x86_64-code.fd \
-              -device virtio-blk-pci,drive=drive0,bootindex=0 \
-              -drive file="$DISK_IMG",if=none,id=drive0,format=$DISK_FMT,discard=on,cache=unsafe \
-              -netdev user,id=n1,net=${ipnet}0/24,dhcpstart=${ipnet}9,hostfwd=tcp::8080-:80,hostfwd=tcp::2222-:22,hostfwd=tcp::2121-:21,hostfwd=tcp::8000-:8000,hostfwd=tcp::5900-:5900,hostfwd=tcp::1080-:1080 \
-              -device virtio-net-pci,netdev=n1 \
-              -virtfs local,path="$mnt",mount_tag=termux2$os,security_model=passthrough \
-              $XorCLi &
+          qemu-system-x86_64 "${qemu_args[@]}" $VGA $XorCLi &
 
           QEMU_PID=$!
           for i in $(seq 1 15); do
@@ -219,7 +531,7 @@ case "$os" in
       fi
       ;;
   *)
-      echo "E: Invalid Operative System.. Aborting."
+      echo "E: unsupported OS. Aborting." >&2
       exit 3
       ;;
 esac

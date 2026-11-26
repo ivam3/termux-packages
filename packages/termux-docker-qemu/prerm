@@ -1,5 +1,13 @@
 #!/data/data/com.termux/files/usr/bin/bash
-if [[ -d ${HOME}/.local/share/termux-docker-qemu ]]; then
-  rm -rf ${HOME}/.local/share/termux-docker-qemu
-fi
-####::: REPORT ISSUES AT https://t.me/Ivam3_Bot :::####
+# The VM images, containers and guest data live in the user's data directory.
+# Termux runs prerm on upgrades as well as on removal, so never delete anything
+# here: an upgrade must keep the existing installation, and an uninstall should
+# not destroy data the user may still want (or may want to back up).
+case "${1:-}" in
+    remove|purge)
+        echo "[i] VM images and data kept in ${HOME}/.local/share/termux-docker-qemu"
+        echo "[i] Delete them manually if you no longer need them:"
+        echo "    rm -rf ${HOME}/.local/share/termux-docker-qemu"
+        ;;
+esac
+exit 0

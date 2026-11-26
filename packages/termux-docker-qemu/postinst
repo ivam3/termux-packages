@@ -1,4 +1,10 @@
 #!/data/data/com.termux/files/usr/bin/bash
+# termux-docker-qemu postinst: create a VM image and boot the Alpine installer.
+#
+# The installed launcher (${PREFIX}/bin/termux-docker-qemu) sizes RAM, CPU and
+# the SLIRP network from the current device on every start, so this script only
+# has to create the disk and walk the user through the one-time install.
+#
 # COLORS
 W="\e[0m"
 R="\e[31m"
@@ -6,12 +12,9 @@ G="\e[32m"
 Y="\e[33m"
 B="\e[34m"
 
-ip="$(ifconfig 2>/dev/null|grep -oE '([0-9]{1,3}\.){3}'|grep -v 255|grep -v 127|tail -n 1)"
-[[ -z "$ip" ]] && ip="10.0.2."
-
-bannerReadme(){
-      printf "\e[33m"
-      echo '''
+bannerReadme() {
+    printf "\e[33m"
+    echo '''
      ____  _____    _    ____  __  __ _____
     |  _ \| ____|  / \  |  _ \|  \/  | ____|
     | |_) |  _|   / _ \ | | | | |\/| |  _|
@@ -20,143 +23,165 @@ bannerReadme(){
     ::::::::::::::::::::::::::::::::::::::::'''
 }
 
+install() {
+    # Create the data directory that the launcher expects.
+    echo "[*] Preparing the $os installation..."
+    mkdir -p "${HOME}/.local/share/termux-docker-qemu/$os/termux2$os" 2>/dev/null
+    cd "${HOME}/.local/share/termux-docker-qemu/$os" || exit 1
 
-install(){
-    # Create main dir 
-    echo "[*] Preparando instalación de $os..."
-    mkdir -p ${HOME}/.local/share/termux-docker-qemu/$os/termux2$os 2>/dev/null
-    cd ${HOME}/.local/share/termux-docker-qemu/$os
-    
-    # Download iso
-    [[ -e $iso ]] && { echo "[!] Usando ISO existente."; } || {
-        echo "[+] Descargando $os ISO ($iso)..."
-        wget --tries=20 --quiet --progress=dot $ref$iso -O $iso
-    }
-  
-    # Create disk
-    while read -n 3 -p "ROM size [recommended in gigas: 30]? " size && [[ ! ${size} =~ ^[1-9] ]]; do 
-        [[ -z ${size} ]] && { break;} || { echo "E: Invalid answer";}
-    done 
-    while read -n 3 -p "RAM size [recommended in gigas: 12]? " mRAM && [[ ! ${mRAM} =~ ^[1-9] ]]; do 
-        if [[ -z ${mRAM} ]]; then 
-            break 
-        else 
-            echo -en "\e[31mE:\e[0m Invalid answer\n" 
-        fi 
-    done 
+    # Download the ISO once and reuse it on later runs.
+    if [[ -e "$iso" ]]; then
+        echo "[!] Reusing the existing ISO."
+    else
+        echo "[+] Downloading the $os ISO ($iso)..."
+        wget --tries=20 --quiet --progress=dot "$ref$iso" -O "$iso"
+    fi
 
-    [[ -z $mRAM ]] && { mRAM="12288"; } || { mRAM=$(expr 1024 \* $mRAM);} 
-    
-    # Actualizar RAM en el script ejecutable si existe
-    [[ -f ${PREFIX}/bin/termux-docker-qemu ]] && sed -i "s/mRAM=.*/mRAM=\"$mRAM\"/" ${PREFIX}/bin/termux-docker-qemu
-  
-    echo "[+] Creando imagen QCOW2 (Optimización VirtIO)."
-    [[ -f $os.qcow2 ]] && rm -f $os.qcow2
-    [[ -z $size ]] && { size="30G"; } || { size=$size'G';}
-    qemu-img create -f qcow2 $os.qcow2 $size
+    # Disk size (GiB). Empty answer keeps the default.
+    while read -n 3 -p "Disk size in GiB [default 30]? " size && [[ ! ${size} =~ ^[1-9] ]]; do
+        if [[ -z ${size} ]]; then
+            break
+        else
+            echo -e "${R}E:${W} invalid answer"
+        fi
+    done
+
+    echo "[+] Creating the QCOW2 image (VirtIO optimised)."
+    rm -f "$os.qcow2"
+    [[ -z $size ]] && size="30G" || size="${size}G"
+    qemu-img create -f qcow2 "$os.qcow2" "$size"
 
     if [[ $os = alpine ]]; then
-        bannerReadme 
-        echo -en "\e[0mBoot process will start, in middle of it you will login to Linux OS
-      Do it as \e[31mroot\e[0m user.
-      Once in OS terminal run one by one the next commands:
+        bannerReadme
+        echo -en "\e[0mThe boot process will start. Log in to the guest as \e[31mroot\e[0m.
+      Once you are at the shell prompt, run these commands one by one:
 
         $ setup-interfaces
-        ╰─➤# On it response at all question pressing 'enter' for default settings
+        ╰─➤# Press 'enter' to accept the defaults on every question
         $ ifup eth0
-        $ echo -en \"nameserver 8.8.8.8\" >> /etc/resolv.conf
+        $ echo \"nameserver 8.8.8.8\" >> /etc/resolv.conf
         $ wget https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/packages/termux-docker-qemu/ashrc.sh -O /etc/profile.d/ashrc.sh
         $ wget https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/packages/termux-docker-qemu/answerfile.$os
         $ apk add tzdata
         $ setup-$os -f answerfile.$os
-        ╰─➤# It will ask you to set a new password
-        ╰─➤# Respond with 'no' On question 'Setup a user?'
-        ╰─➤# Respond with 'y' On question 'erase the above disk(s) and continue? [y/N]:'
+        ╰─➤# Set a new root password when asked
+        ╰─➤# Answer 'no' to 'Setup a user?'
+        ╰─➤# Answer 'y' to 'erase the above disk(s) and continue? [y/N]:'
         $ poweroff
 
-      [!] Or if you prefer just copy and paste the next one-command-line (FAST VIRTIO INSTALL):
+      [!] Or paste this single command line (FAST VIRTIO INSTALL):
 
-      setup-interfaces && ifup eth0 && echo -en \"nameserver 8.8.8.8\" >> /etc/resolv.conf && wget https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/packages/termux-docker-qemu/ashrc.sh -O /etc/profile.d/ashrc.sh && wget https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/packages/termux-docker-qemu/answerfile.$os && sed -i 's/sda/vda/g' answerfile.$os && apk add tzdata && setup-$os -f answerfile.$os && poweroff
-  
-    press \e[33mENTER\e[0m to continue" && read enter
+      setup-interfaces && ifup eth0 && echo \"nameserver 8.8.8.8\" >> /etc/resolv.conf && wget https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/packages/termux-docker-qemu/ashrc.sh -O /etc/profile.d/ashrc.sh && wget https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/packages/termux-docker-qemu/answerfile.$os && sed -i 's/sda/vda/g' answerfile.$os && apk add tzdata && setup-$os -f answerfile.$os && poweroff
 
-    # Boot it up with VirtIO and Entropy RNG
-    qemu-system-x86_64 -machine q35 -m $mRAM -smp \
-      cpus=$(nproc) -cpu qemu64,+avx,+avx2 -vga virtio -full-screen -usb \
-      -device usb-tablet -device virtio-rng-pci \
-      -drive if=pflash,format=raw,read-only=on,file=${PREFIX}/share/qemu/edk2-x86_64-code.fd \
-      -netdev user,id=n1,net=${ip}0/24,dhcpstart=${ip}9,hostfwd=tcp::2222-:22 \
-      -device virtio-net-pci,netdev=n1 \
-      -virtfs local,path=${HOME}/.local/share/termux-docker-qemu/$os/termux2$os,mount_tag=termux2alpine,security_model=passthrough \
-      -drive file=$os.qcow2,if=virtio,format=qcow2,cache=unsafe,discard=on \
-      -cdrom $iso \
-      -nographic 
-  fi
+    press \e[33mENTER\e[0m to continue" && read -r enter
+
+        # Installer VM: 1 GiB and 2 vCPUs are enough for setup-alpine and keep
+        # the step usable on low-end devices. The installed VM gets its RAM
+        # and vCPU count from the launcher.
+        qemu-system-x86_64 -machine q35 -name termux-docker-qemu-installer \
+          -m 1024 -smp 2 -cpu qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt \
+          -vga none -usb -device usb-tablet -device virtio-rng-pci \
+          -drive if=pflash,format=raw,read-only=on,file="${PREFIX}/share/qemu/edk2-x86_64-code.fd" \
+          -netdev user,id=n1,net=10.0.2.0/24,dhcpstart=10.0.2.15,hostfwd=tcp:127.0.0.1:2222-:22 \
+          -device virtio-net-pci,netdev=n1 \
+          -virtfs local,path="${HOME}/.local/share/termux-docker-qemu/$os/termux2$os",mount_tag=termux2alpine,security_model=passthrough \
+          -drive file="$os.qcow2",if=virtio,format=qcow2,cache=writeback,discard=on \
+          -cdrom "$iso" \
+          -nographic
+    fi
 }
 
-update(){
-  echo -en """
+update() {
+    echo -en """
 [!] **UPDATES**
- ╰➤ Optimized VirtIO drivers for Disk, Net and Entropy (Faster Docker)
+ ╰➤ Optimised VirtIO drivers for disk, network and entropy (faster Docker)
  ╰➤ Native QCOW2 support
- ╰➤ Enable graphical enviroment with xfce4+termux-x11
- ╰➤ Enable option to keep the image previous installed
- ╰➤ Port mapping between Termux & VM: 8080-:80,2222:22,2121:21,8000:8000,5900:5900
- ╰➤ Storage volume sharing between both systems named 'termux2<VMname>' (ej: termux2alpine)  
+ ╰➤ Graphical environment with XFCE4 + Termux:X11
+ ╰➤ Option to keep a previously installed image
+ ╰➤ Automatic guest RAM/vCPU sizing (override with QEMU_RAM / QEMU_SMP)
+ ╰➤ Port forwards bound to 127.0.0.1 by default (set QEMU_BIND=0.0.0.0 to expose)
+ ╰➤ Host to guest ports: 8080->80, 2222->22, 2121->21, 8000->8000, 5900->5900, 1080->1080
+ ╰➤ Shared storage between both systems named 'termux2<VMname>' (e.g. termux2alpine)
+ ╰➤ SSH helpers: 'termux-docker-qemu <vm> ssh' and 'termux-docker-qemu ssh-setup'
+ ╰➤ QCOW2 snapshots: 'termux-docker-qemu <vm> snapshot|snapshots|restore|snapshot-delete'
+ ╰➤ Upgrades keep the existing image and never reset the guest
 """
 }
 
-echo "[?] Choose an Operative System:"
-select os in alpine;do
-  case $os in
-    alpine)
-      echo "[?] Choose an architecture [recommended x86_64]:" 
-      select arch in x86 x86_64 aarch64 armv7;do
-        m="$arch";break
-      done
-      
-      echo "[?] Choose a version:"
-      select v in "v3.16" "v3.17" "v3.18" "v3.19" "v3.20" "v3.21" "v3.22" "v3.23" "v3.24";do 
-          case $v in 
-              v3.16) iv="3.16.9";break ;;
-              v3.17) iv="3.17.9";break ;;
-              v3.18) iv="3.18.9";break ;;
-              v3.19) iv="3.19.9";break ;;
-              v3.20) iv="3.20.9";break ;;
-              v3.21) iv="3.21.7";break ;;
-              v3.22) iv="3.22.4";break ;;
-              v3.23) iv="3.23.4";break ;;
-              v3.24) iv="3.24.1";break ;;
-              *) echo "Invalid version"; continue;;
-          esac
-      done
-      declare ref=https://dl-cdn.alpinelinux.org/alpine/$v/releases/$m/
-      declare iso=alpine-virt-$iv-$m.iso
-      break
-      ;;
-    *) echo -en "\e[31mE:\e[0m wrong answer ... try again.\n"
-      ;;
-  esac
+DATA="${HOME}/.local/share/termux-docker-qemu"
+
+refresh_guest_helpers() {
+    [[ -d "$DATA/$os/termux2$os" ]] || return 0
+    curl -fsSL \
+      "https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/packages/termux-docker-qemu/${os}X11.sh" \
+      -o "$DATA/$os/termux2$os/${os}X11.sh" 2>/dev/null || true
+}
+
+# Upgrade path: the package may be reinstalled or upgraded while the guest
+# already exists. Keep it untouched and exit without prompting, so 'pkg
+# upgrade' never resets a working installation.
+_existing_image=""
+for _img in "$DATA"/*/*.qcow2; do
+    [[ -e "$_img" ]] && { _existing_image="$_img"; break; }
+done
+if [[ -n "$_existing_image" && "${TERMUX_DOCKER_QEMU_REINSTALL:-0}" != "1" ]]; then
+    os=$(basename "$(dirname "$_existing_image")")
+    echo "[i] Existing $os image found: keeping the installed guest as is."
+    echo "    To start from scratch: rm -f $_existing_image && pkg reinstall termux-docker-qemu"
+    refresh_guest_helpers
+    echo ""
+    echo "[*] termux-docker-qemu is up to date. Existing data was not modified."
+    exit 0
+fi
+
+echo "[?] Choose an operating system:"
+select os in alpine; do
+    case $os in
+        alpine)
+            echo "[?] Choose an architecture [recommended: x86_64]:"
+            select arch in x86 x86_64 aarch64 armv7; do
+                m="$arch"; break
+            done
+
+            echo "[?] Choose a version:"
+            select v in "v3.16" "v3.17" "v3.18" "v3.19" "v3.20" "v3.21" "v3.22" "v3.23" "v3.24"; do
+                case $v in
+                    v3.16) iv="3.16.9"; break ;;
+                    v3.17) iv="3.17.9"; break ;;
+                    v3.18) iv="3.18.9"; break ;;
+                    v3.19) iv="3.19.9"; break ;;
+                    v3.20) iv="3.20.9"; break ;;
+                    v3.21) iv="3.21.7"; break ;;
+                    v3.22) iv="3.22.4"; break ;;
+                    v3.23) iv="3.23.4"; break ;;
+                    v3.24) iv="3.24.1"; break ;;
+                    *) echo "Invalid version"; continue ;;
+                esac
+            done
+            declare ref=https://dl-cdn.alpinelinux.org/alpine/$v/releases/$m/
+            declare iso=alpine-virt-$iv-$m.iso
+            break
+            ;;
+        *) echo -e "\e[31mE:\e[0m wrong answer ... try again.\n" ;;
+    esac
 done
 
-# Validate previous image
-if [[ -e ${HOME}/.local/share/termux-docker-qemu/$os/$os.qcow2 ]]; then 
-    echo -en "W: There is a previous $os image (.qcow2)\n╰─➤ Do you wanna overwrite it? [y/n]"
-    while read -p ": " answ && [ -z $answ ]; do continue; done
-    if [[ "$answ" =~ ^[Yy] ]]; then 
-        echo "Deleting $os image."
-        rm -f ${HOME}/.local/share/termux-docker-qemu/$os/$os.qcow2 
+# Keep or replace a previously installed image.
+if [[ -e ${HOME}/.local/share/termux-docker-qemu/$os/$os.qcow2 ]]; then
+    echo -en "W: There is a previous $os image (.qcow2)\n╰─➤ Do you want to overwrite it? [y/n]"
+    while read -p ": " answ && [ -z "$answ" ]; do continue; done
+    if [[ "$answ" =~ ^[Yy] ]]; then
+        echo "Deleting the $os image."
+        rm -f "${HOME}/.local/share/termux-docker-qemu/$os/$os.qcow2"
         install && update
-    else 
+    else
         update
     fi
 else
     install && update
 fi
 
-curl -fsSL \
-  https://raw.githubusercontent.com/ivam3/termux-packages/gh-pages/packages/termux-docker-qemu/$os\X11.sh \
-  -o ${HOME}/.local/share/termux-docker-qemu/$os/termux2$os/$os\X11.sh
+refresh_guest_helpers
 
 echo ""
 echo "[*] termux-docker-qemu installation finished."

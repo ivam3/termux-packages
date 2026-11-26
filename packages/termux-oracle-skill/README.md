@@ -40,7 +40,7 @@ Also install: `antigravity-cli`, `opencode`, `claude-code`, `codebuff`, `freebuf
 | Field | Value |
 |---|---|
 | Package | `termux-oracle-skill` |
-| Version | `0.4.2` |
+| Version | `0.5.0` |
 | Architecture | `all` |
 | Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
 | Source | [https://github.com/ivam3/termux-oracle](https://github.com/ivam3/termux-oracle) |

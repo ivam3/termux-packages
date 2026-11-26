@@ -16,6 +16,10 @@ export claudecode=$(curl -sI "https://github.com/anthropics/claude-code/releases
 
 export opencode=$(curl -sI "https://github.com/anomalyco/opencode/releases/latest" | grep -i location | sed -E 's|.*/tag/([^[:space:]]+).*|\1|'|awk -F "v" '{print $NF}')
 
+# opencode-v2 is published on npm, not as a GitHub release. The package
+# postinst downloads @opencode/cli-linux-arm64, so that is the source of truth.
+export opencode2=$(curl -fsSL --max-time 30 "https://registry.npmjs.org/@opencode/cli-linux-arm64/latest" | jq -r '.version // empty')
+
 # Mistral Vibe 3.x only publishes the ACP server, not the interactive CLI.
 # Pick the newest stable release that ships both standalone CLI archives so the
 # package keeps working without compiling Rust on-device.
@@ -48,6 +52,7 @@ declare -A AGENT_MAP=(
   [mimocode]="mimocode"
   [mistral]="mistral-vibe"
   [opencode]="opencode"
+  [opencode2]="opencode-v2"
   [openclaw]="openclaw"
   [playwright]="playwright-proot"
 )
@@ -82,6 +87,23 @@ for var in "${!AGENT_MAP[@]}"; do
     if [ "$pkg_dir" = "mistral-vibe" ]; then
       sed -i "s|^VERSION=\"\${MISTRAL_VIBE_VERSION:-[^}]*}\"|VERSION=\"\${MISTRAL_VIBE_VERSION:-${github_ver}}\"|" \
         "$SCRIPT_DIR/$pkg_dir/postinst"
+    fi
+
+    # opencode-v2 pins the npm tarball version in the postinst download URL
+    # (VERSION="x.y.z"); keep it in sync with the manifest.
+    if [ "$pkg_dir" = "opencode-v2" ]; then
+      sed -i "s|^VERSION=\"[^\"]*\"|VERSION=\"${github_ver}\"|" \
+        "$SCRIPT_DIR/$pkg_dir/postinst"
+    fi
+
+    # Keep the "Package details" version row of the package README in sync,
+    # but only when it already tracked the manifest version we are bumping.
+    if [ -f "$SCRIPT_DIR/$pkg_dir/README.md" ]; then
+      readme_ver=$(sed -n 's/^| Version | `\([^`]*\)` |$/\1/p' "$SCRIPT_DIR/$pkg_dir/README.md" | head -1)
+      if [ "$readme_ver" = "$manifest_ver" ]; then
+        sed -i "s#^| Version | \`[^\`]*\` |\$#| Version | \`${new_ver}\` |#" \
+          "$SCRIPT_DIR/$pkg_dir/README.md"
+      fi
     fi
 
     rm -f "$SCRIPT_DIR/../${pkg_dir}_"*.deb

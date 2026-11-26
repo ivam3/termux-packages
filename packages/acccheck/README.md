@@ -19,7 +19,7 @@ pkg install acccheck
 
 ## Requirements
 
-git, perl
+git, perl, samba (provides `smbclient`)
 
 ## Usage
 
@@ -34,11 +34,11 @@ For the complete command reference, see the upstream documentation.
 | Field | Value |
 |---|---|
 | Package | `acccheck` |
-| Version | `0.2.1` |
+| Version | `0.2.1-1` |
 | Architecture | `all` |
 | Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
 | Source | [https://github.com/qashqao/acccheck](https://github.com/qashqao/acccheck) |
-| Dependencies | git, perl |
+| Dependencies | git, perl, samba |
 | Suggests | i-haklab |
 
 ## Troubleshooting

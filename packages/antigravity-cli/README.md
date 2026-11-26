@@ -40,7 +40,7 @@ Also install: `termux-oracle-skill`, `opencode`, `claude-code`, `codebuff`, `fre
 | Field | Value |
 |---|---|
 | Package | `antigravity-cli` |
-| Version | `1.5.2-1` |
+| Version | `1.5.16-1` |
 | Architecture | `aarch64` |
 | Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
 | Source | [https://github.com/google-antigravity/antigravity-cli](https://github.com/google-antigravity/antigravity-cli) |

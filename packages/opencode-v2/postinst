@@ -2,7 +2,7 @@
 # opencode-v2 Termux - Native Post-Installation Script
 set -Eeuo pipefail
 
-VERSION="2.0.32"
+VERSION="2.4.1"
 PKG_NAME="cli-linux-arm64"
 DOWNLOAD_URL="https://registry.npmjs.org/@opencode/cli-linux-arm64/-/${PKG_NAME}-${VERSION}.tgz"
 INSTALL_BIN_DIR="${PREFIX}/bin"

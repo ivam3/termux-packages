@@ -1,10 +1,10 @@
 {
   "name": "acccheck",
-  "version": "0.2.1",
+  "version": "0.2.1-1",
   "arch": "all",
   "homepage": "https://github.com/qashqao/acccheck",
   "maintainer": "Ivam3 <https://t.me/Ivam3_Bot>",
-  "depends": ["git, perl"],
+  "depends": ["git, perl, samba"],
   "suggests": ["i-haklab"],
   "description": "Windows SMB Password Dictionary Attack Tool.",
   "files" :{
