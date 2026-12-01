@@ -10,4 +10,5 @@ case "${1:-}" in
         echo "    rm -rf ${HOME}/.local/share/termux-docker-qemu"
         ;;
 esac
+####::: REPORT ISSUES AT https://t.me/Ivam3_Bot :::####
 exit 0

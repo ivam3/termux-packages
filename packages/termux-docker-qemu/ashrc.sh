@@ -9,7 +9,13 @@ set_screen() {
   export row=$1
   export col=$2
 }
-set_screen $(cat /termux2alpine/screen.txt)
+
+if [[ -e /termux2alpine/screen.txt ]]; then
+  set_screen $(cat /termux2alpine/screen.txt)
+else
+  set_screen 24 80
+fi
+
 stty rows $row columns $col 2>/dev/null
 
 ## SET SHARED DIRECTORY BETWEEN BOTH OS
@@ -37,7 +43,9 @@ export PATH="/root/.local/bin:$PATH"
 
 ## CONF PIP TO FORCE MODULE INSTALLATION IN ALPINE OS ENVIROMENT
 if ! grep "true" /root/.config/pip/pip.conf &>/dev/null; then
-  python3 -m pip config set global.break-system-packages true
+    if command -v pip >/dev/null; then 
+        python3 -m pip config set global.break-system-packages true
+    fi
 fi
 
 ## INSTALL AND RUN DOCKER SERVICE

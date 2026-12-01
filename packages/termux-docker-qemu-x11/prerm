@@ -1,0 +1,10 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# This package is stateless: it only ships host-side helpers. Never stop a
+# termux-x11 server or a running VM from here, the user may still be using it.
+case "${1:-}" in
+    remove|purge)
+        echo "[i] The VMs, images and guest desktops were left untouched."
+        ;;
+esac
+####::: REPORT ISSUES AT https://t.me/Ivam3_Bot :::####
+exit 0

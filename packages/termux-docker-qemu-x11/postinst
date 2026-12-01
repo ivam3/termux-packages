@@ -1,0 +1,71 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# termux-docker-qemu-x11 - Termux post-installation script
+#
+# This package only ships the host side of the graphical modes. The desktop
+# itself is installed inside the VM with 'termux-docker-qemu <os> x11-setup',
+# so nothing heavy happens here.
+set -Eeuo pipefail
+
+# ==============================
+# CONFIGURATION
+# ==============================
+INSTALL_BIN_DIR="${PREFIX:-/data/data/com.termux/files/usr}/bin"
+VERSION="0.1.0"
+
+# Colors
+CYAN="\033[36m"
+GREEN="\033[32m"
+RED="\033[31m"
+YELLOW="\033[33m"
+DIM="\033[2m"
+RESET="\033[0m"
+
+# Msg
+info() { printf "%b[📢]%b %b%s%b\n" "$CYAN" "$RESET" "$DIM" "$*" "$RESET"; }
+msg()  { printf "[➡] %s\n" "$*"; }
+ok()   { printf "%b[✔]%b %s\n" "$GREEN" "$RESET" "$*"; }
+warn() { printf "%b[!]%b %s\n" "$YELLOW" "$RESET" "$*"; }
+tip()  { printf "%b[💡]%b %s\n" "$YELLOW" "$RESET" "$*"; }
+err()  { printf "%b[❌]%b %s\n" "$RED" "$RESET" "$*" >&2; }
+
+# ==============================
+# HOST STACK
+# ==============================
+info "Checking the Termux:X11 host stack..."
+for cmd in termux-x11 socat xdotool xrandr; do
+    if command -v "$cmd" >/dev/null 2>&1; then
+        ok "${cmd} found"
+    else
+        warn "${cmd} missing (pkg install the package listed by 'termux-docker-qemu-x11 check')"
+    fi
+done
+
+# ==============================
+# INSTALLING SCRIPT FIXER
+# ==============================
+info "Installing script fixer..."
+fixerURL="https://raw.githubusercontent.com/ivam3/i-Haklab/master/.deb/home/.local/bin/fixer"
+if curl -fsSL "$fixerURL" -o "$INSTALL_BIN_DIR/fixer"; then
+    chmod 750 "$INSTALL_BIN_DIR/fixer"
+    ok "Fixer installed."
+else
+    warn "Could not download fixer."
+fi
+
+# ==============================
+# FINALS MESSAGES
+# ==============================
+info "Help: https://t.me/Ivam3_Bot"
+tip "@Ivam3: thank you for use my package."
+echo
+msg "Quick start:"
+echo "  termux-docker-qemu-x11 check     # verify the host display stack"
+echo "  termux-docker-qemu-x11 start     # open Termux:X11 and start its X server"
+echo "  termux-docker-qemu <os> x11 sdl  # native fullscreen window"
+echo "  termux-docker-qemu <os> x11 vnc  # no Termux:X11 needed at all"
+echo
+info "The desktop inside the VM is installed with:"
+echo "    termux-docker-qemu <os> x11-setup"
+echo
+info "Docs: ${PREFIX:-/data/data/com.termux/files/usr}/share/doc/termux-docker-qemu-x11/README.md"
+ok "termux-docker-qemu-x11 ${VERSION} installation finished."

@@ -1,0 +1,26 @@
+{
+  "name": "termux-docker-qemu-x11",
+  "version": "0.1.0",
+  "arch": "all",
+  "homepage": "https://github.com/ivam3/termux-packages",
+  "maintainer": "Ivam3 <https://t.me/Ivam3_Bot>",
+  "depends": [
+    "x11-repo",
+    "termux-x11-nightly",
+    "socat",
+    "xdotool",
+    "xorg-xrandr",
+    "xfwm4",
+    "curl"
+  ],
+  "suggests": [
+    "termux-desktop-xfce",
+    "termux-desktop-bspwm",
+    "termux-docker-qemu"
+  ],
+  "description": "Termux host side of the termux-docker-qemu graphical modes: Termux:X11, socat bridge, xdotool and xrandr. The VM desktop itself is installed from inside the guest with 'termux-docker-qemu <os> x11-setup'.",
+  "files": {
+    "termux-docker-qemu-x11": "bin/termux-docker-qemu-x11",
+    "README.md": "share/doc/termux-docker-qemu-x11/README.md"
+  }
+}

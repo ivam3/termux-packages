@@ -64,6 +64,8 @@ Esto retorna JSON con: `termux_native`, `proot_distro`, `ssh`, `ihaklab_installe
 | Cómo instalar herramienta X | `references/tool-install.md` | `docs/recursos/herramientas/{tool}.md` |
 | Adaptación glibc, binarios rotos | `references/android-limitations.md` | `docs/termux/compilacion-glibc.md` |
 | proot, udocker, docker-qemu, proot-distro para agentes AI | `references/docker-alternatives.md` | `docs/android/bypass-limitaciones.md`, `docs/termux/compilacion-glibc.md` |
+| termux-docker-qemu: VM Alpine/Ubuntu/Kali/Debian, Docker dentro de la VM, cloud-init, 9p, stty, x11 del invitado | §4 (`termux-docker-qemu`) | `docs/recursos/herramientas/termux-docker-qemu.md` |
+| termux-docker-qemu-x11: Termux:X11, socat, xdotool, xrandr, modos `sdl`/`tcp`, `check`/`start`/`stop` | §4 (`termux-docker-qemu-x11`) | `docs/recursos/herramientas/termux-docker-qemu-x11.md` |
 | proroot, proroom, runtime Linux sin ptrace | `references/docker-alternatives.md` | `docs/termux/proroot.md` |
 | Python, pip, compilación, venv | `references/python-ecosystem.md` | `docs/termux/python.md`, `docs/termux/paquetes.md#6` |
 | ADB, depuración inalámbrica | `references/android-limitations.md` | `docs/android/adb.md`, `docs/android/wireless-debugging.md` |
@@ -144,9 +146,45 @@ Técnica para ejecutar binarios Linux glibc en Termux (Bionic) sin proot, usada 
 
 ### Docker alternatives
 - `udocker`: contenedores Docker en espacio de usuario (no requiere root).
-- `termux-docker-qemu`: VM Alpine vía QEMU (root real dentro de la VM).
+- `termux-docker-qemu`: VMs x86_64 (Alpine, Ubuntu 24.04, Kali 2026.3, Debian 13) con QEMU; Docker corre dentro del invitado, con provisioning cloud-init y carpeta compartida 9p. Receta replicable en el apartado siguiente.
 - `proot`: fake root (reescribe syscalls, limitado).
 - `proroot`: reemplazo directo de proot. Sin ptrace, rendimiento casi nativo. Solo arm64. `pkg install proroot`.
+
+### termux-docker-qemu — VMs Linux x86_64 con Docker (replicable sin i-HakLab)
+Paquete de `ivam3/termux-packages`: launcher bash en `$PREFIX/bin` + assets en `$PREFIX/share/termux-docker-qemu` (versión 0.12.0). Resuelve la ausencia de `cgroups`/namespaces de Android ejecutando un Linux completo con QEMU; **Docker corre dentro del invitado**, no en Termux.
+
+| Perfil | Imagen | Firmware | Usuario | Offset | Instalación |
+|---|---|---|---|---|---|
+| `alpine` | alpine-virt 3.23.4 ISO | UEFI | `root` | 0 | interactiva (`setup-alpine`) |
+| `ubuntu` | 24.04 LTS minimal cloud (noble) | UEFI | `ubuntu` | 1 | cloud-init |
+| `kali` | 2026.3 genericcloud (`.tar.xz` → qcow2) | BIOS | `kali` | 2 | cloud-init |
+| `debian` | 13 genericcloud (trixie) | BIOS | `debian` | 3 | cloud-init |
+
+- **CLI**: `install <os> [--size GiB] [--force] [--no-verify]`, `remove <os>`, `list`, `<os>` (consola serie), `<os> ssh [cmd]`, `<os> x11 [sdl|vnc|tcp]`, `<os> x11-setup`, `<os> snapshot|snapshots|restore|snapshot-delete`, `ssh-setup`.
+- **`install` no arranca el sistema**: crea el qcow2 (30 GiB, mínimo 8; respeta el tamaño del vendor si es mayor) y provisiona. Si ya existe el disco y no hay `--force`, solo avisa y sale con 0. `--force` borra disco, `.provisioned` y `known_hosts`, pero reutiliza la imagen cacheada.
+- **cloud-init (NoCloud)**: `-smbios type=1,serial=ds=nocloud-net;s=http://10.0.2.2:<puerto>/`; el seed se sirve con `busybox httpd` en loopback (`18080 + offset*10`) desde `~/.local/share/termux-docker-qemu/<os>/seed/{meta-data,user-data}`. `user-data` define usuario + `chpasswd` (contraseña aleatoria de 32 hex), `sudo NOPASSWD`, `ssh_pwauth`, `disable_root`, `growpart`/`resize_rootfs`, una unidad `systemd-networkd` DHCP (imágenes que solo configuran red en el primer boot, como Kali) y `write_files` con `guest-init.sh` embebido en base64 + `termux-docker-qemu.service`; `runcmd` habilita ssh y la unidad. Credenciales en `credentials.txt` (0600) y se **reutilizan** al reinstalar.
+- **Init del invitado** (`/usr/local/sbin/termux-docker-qemu-init <os> <user>`, unit `oneshot` + `RemainAfterExit`, `TimeoutStartSec=0`): monta 9p best-effort (`modprobe 9p`, `nofail`), escribe `/etc/profile.d/termux-docker-qemu.sh` que aplica `stty rows/columns` desde `screen.txt`, instala `docker.io` con apt si falta, `systemctl enable docker` + `start --no-block` y `usermod -aG docker`. Idempotente.
+- **9p**: `-virtfs local,path=<dir>,mount_tag=termux2<os>,security_model=none,fmode=0666,dmode=0777,multidevs=remap`. `security_model=passthrough` falla en Android (el `chown` por fichero devuelve EPERM al escribir) y el umask `0077` de Termux deja el export en `0700` (el invitado no puede entrar): `chmod 777` al export y `0644` a `screen.txt`.
+- **Consola**: el launcher escribe `screen.txt` con `stty size` en cada arranque (todos los perfiles) si hay TTY. Los kernels cloud de Kali y Debian **no traen 9p**, así que ahí no hay carpeta compartida ni `stty` (usar `scp`, o instalar `linux-image-amd64` dentro del invitado).
+- **Firmware/GPU**: UEFI usa `edk2-x86_64-code.fd` como pflash read-only; Kali/Debian arrancan por BIOS. Nunca `-vga none` (GRUB/SeaBIOS se cuelga en *Loading Linux*); usar `-vga std`.
+- **Recursos**: `QEMU_RAM` (mitad de `MemTotal+SwapTotal`, tope 4096 MiB, mínimo del perfil), `QEMU_SMP` = `min(nproc,4)`, CPU `qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt` (AVX desactivado: TCG lo emula mal), `cache=writeback`, `virtio-rng-pci`, `QEMU_EXTRA_ARGS`, `QEMU_PRINT=1`.
+- **Puertos** (`QEMU_BIND=127.0.0.1`): SSH `2222+offset`, HTTP `8080+offset`, FTP `2121+offset`, APP `8000+offset`, VNC `5900+offset`, SOCKS `1080+offset`.
+- **X11**: paquete aparte `termux-docker-qemu-x11` (`termux-x11-nightly`, `socat`, `xdotool`, `xorg-xrandr`, `xfwm4`). Modos `sdl` (virtio-vga-gl), `vnc` y `tcp` (socat 6000 → socket de Termux:X11, escribe `/termux2<os>/x11_env.sh`). `x11-setup` instala XFCE dentro del invitado (autologin, vblank off, wrapper `xfwm4 --replace`). Detalle del paquete host en el apartado siguiente.
+- **Empaquetado**: `termux-create-package manifest.json` **dentro** del directorio del paquete (`--deb-dir` falla con `UnboundLocalError`); incluye `preinst/postinst/prerm/postrm` del directorio automáticamente y preserva modos (los assets deben ser 644).
+- **Gotchas**: el qcow2 de Alpine se crea antes del `setup-alpine`, así que un instalador abandonado hace que `install alpine` responda "already installed" con un disco vacío (recuperar con `--force`); `install` nunca arranca la VM ya instalada.
+
+### termux-docker-qemu-x11 — lado host de los modos gráficos
+Paquete separado (versión 0.1.0) que **solo aporta el lado Termux**: servidor `termux-x11`, `socat`, `xdotool`, `xorg-xrandr` y `xfwm4`. No instala escritorios ni toca el invitado; XFCE se añade dentro con `termux-docker-qemu <os> x11-setup`.
+
+- **Dependencias**: `x11-repo`, `termux-x11-nightly`, `socat`, `xdotool`, `xorg-xrandr`, `xfwm4`, `curl`; `suggests`: `termux-desktop-xfce`, `termux-desktop-bspwm`, `termux-docker-qemu`. Si hay un escritorio de Termux instalado, el launcher reutiliza su `termux-x11` en vez de abrir otro.
+- **Helper** `termux-docker-qemu-x11 check|start|stop`:
+  - `check` tabla de componentes (`termux-x11`, `socat`, `xdotool`, `xrandr`, `xfwm4`), avisa si la app `com.termux.x11` no corre y si falta el socket `$PREFIX/tmp/.X11-unix/X0`.
+  - `start` abre la app con `am start -n com.termux.x11/com.termux.x11.MainActivity` y lanza `nohup termux-x11 :0`.
+  - `stop` hace `pkill -f "termux-x11 :0"`.
+- **Modos**: `x11 sdl` (Termux:X11 + `virtio-vga-gl` + `xdotool`/`xrandr`/`xfwm4`), `x11 tcp` (Termux:X11 + `socat` 6000 → socket X11; el invitado usa `DISPLAY=10.0.2.2:0` y el launcher escribe `/termux2<os>/x11_env.sh`), `x11 vnc` (no necesita este paquete: QEMU sirve el framebuffer en `127.0.0.1:5900+offset`).
+- **Requisito real**: los modos `sdl`/`tcp` necesitan el **APK de Termux:X11** instalado en Android; el paquete solo trae el binario servidor `termux-x11`.
+- **Sin estado**: `preinst` exige usuario no root; `prerm`/`postrm` no detienen servidores X ni borran VMs; el `postinst` solo verifica el stack, instala `fixer` y muestra el quick start.
+- **Kali/Debian sin 9p**: no hay `/termux2<os>/x11_env.sh`; en `tcp` exportar `DISPLAY=10.0.2.2:0` a mano o usar `sdl`/`vnc`.
 
 ### MCP Servers en Termux
 Servidores MCP compatibles con agentes AI en Termux:

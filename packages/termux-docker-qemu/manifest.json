@@ -1,13 +1,36 @@
 {
   "name": "termux-docker-qemu",
-  "version": "0.10.1",
+  "version": "0.12.0",
   "arch": "all",
-  "homepage": "https://www.docker.com/products/docker-desktop/",
+  "homepage": "https://github.com/ivam3/termux-packages",
   "maintainer": "Ivam3 <https://t.me/Ivam3_Bot>",
-  "depends": ["openssh, wget, samba, procps, coreutils, xorg-xrandr, xfwm4, xdotool, termux-x11-nightly, qemu-utils, qemu-common, qemu-system-x86-64"],
-  "suggests": ["i-haklab"],
-  "description": "Manage Docker containers from Linux x86, x86_64, ARMv7 and AArch64 virtual machines using QEMU (Quick EMUlator)",
-  "files" :{
-    "termux-docker-qemu": "bin/termux-docker-qemu"
+  "depends": [
+    "openssh",
+    "wget",
+    "curl",
+    "ca-certificates",
+    "procps",
+    "coreutils",
+    "qemu-utils",
+    "qemu-common",
+    "qemu-system-x86-64",
+    "busybox",
+    "tar",
+    "xz-utils"
+  ],
+  "suggests": [
+    "termux-docker-qemu-x11",
+    "termux-desktop-xfce",
+    "termux-desktop-bspwm",
+    "i-haklab"
+  ],
+  "description": "Run Alpine, Ubuntu, Kali and Debian x86_64 virtual machines with QEMU from Termux. Cloud images are provisioned automatically with cloud-init; every guest boots with Docker, the shared folder termux2<os> and the console size, and a graphical desktop is optional and can be added later without reinstalling the VM.",
+  "files": {
+    "termux-docker-qemu": "bin/termux-docker-qemu",
+    "x11-setup.sh": "share/termux-docker-qemu/x11-setup.sh",
+    "guest-init.sh": "share/termux-docker-qemu/guest-init.sh",
+    "answerfile.alpine": "share/termux-docker-qemu/answerfile.alpine",
+    "ashrc.sh": "share/termux-docker-qemu/ashrc.sh",
+    "README.md": "share/doc/termux-docker-qemu/README.md"
   }
 }

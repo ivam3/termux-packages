@@ -1,25 +1,45 @@
 # termux-docker-qemu
 
-> Manage Docker containers from Linux x86, x86_64, ARMv7 and AArch64 virtual machines using QEMU (Quick EMUlator).
+> Run x86_64 Linux virtual machines with QEMU from Termux: Alpine, Ubuntu, Kali
+> and Debian. Small base, tools on demand, graphical desktop optional.
 
 ## Overview
 
-This package provides `termux-docker-qemu` for Termux. It is maintained as part of the i-HakLab package collection.
+`termux-docker-qemu` boots a persistent QCOW2 disk. The same disk can start
+headless (serial console + SSH) or with a graphical display, so a desktop can be
+added later **without reinstalling the VM**.
 
-Version **0.10.0** focuses on running the same launcher on any Android device:
+| Profile | Image | Download | Firmware | User | SSH port |
+|---|---|---:|---|---|---:|
+| `alpine` | Alpine virt ISO | ~60 MB | UEFI | `root` | 2222 |
+| `ubuntu` | Ubuntu 24.04 LTS minimal cloud | ~240 MB | UEFI | `ubuntu` | 2223 |
+| `kali` | Kali Linux 2026.3 genericcloud | ~250 MB | BIOS | `kali` | 2224 |
+| `debian` | Debian 13 genericcloud | ~340 MB | BIOS | `debian` | 2225 |
 
-- Guest RAM and vCPU count are derived from the device on every start (no hardcoded 12 GiB).
-- The guest CPU exposes SSE4.1/SSE4.2/SSSE3/POPCNT but not AVX, which avoids the `Illegal instruction` crashes seen with Bun/opencode and some browsers under TCG.
-- Port forwards and VNC listen on `127.0.0.1` by default.
-- The guest uses its own SLIRP subnet (`10.0.2.0/24`) instead of reusing the Wi-Fi subnet.
-- New `ssh` and `ssh-setup` helpers, plus `--help`.
-- Host ports are configurable and checked before launch.
-- Upgrades never touch the installed guest; QCOW2 snapshots provide rollback.
+Cloud profiles are provisioned **automatically** with cloud-init: user, sudo,
+SSH key, password and disk growth are injected on first boot. There is no
+interactive installer and no ISO tooling required.
 
-## Upstream source
+## Requirements
 
-- **Source:** [https://github.com/ivam3/termux-packages](https://github.com/ivam3/termux-packages)
-- **Website:** [https://www.docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop)
+Base package dependencies: `openssh`, `wget`, `curl`, `ca-certificates`,
+`procps`, `coreutils`, `qemu-utils`, `qemu-common`, `qemu-system-x86-64`,
+`busybox`, `tar`, `xz-utils`.
+
+The graphical host stack is **optional**:
+
+```bash
+pkg install termux-docker-qemu-x11
+```
+
+Without it, `x11 vnc` still works (QEMU serves the framebuffer over VNC and any
+VNC client can connect). `x11 sdl` and `x11 tcp` need Termux:X11.
+
+If the optional package is not published yet, install the pieces manually:
+
+```bash
+pkg install termux-x11-nightly xfwm4 xorg-xrandr xdotool socat
+```
 
 ## Installation
 
@@ -28,369 +48,348 @@ pkg update
 pkg install termux-docker-qemu
 ```
 
-## Requirements
-
-openssh, wget, samba, procps, coreutils, xorg-xrandr, xfwm4, xdotool, termux-x11-nightly, qemu-utils, qemu-common, qemu-system-x86-64
-
-This package is intended for the Termux X11 environment (graphical modes), but the headless and SSH modes work without it.
-
-## Usage
+`postinst` never downloads an image and never prompts. Install a profile when
+you want it:
 
 ```bash
-termux-docker-qemu <os>
-termux-docker-qemu <os> x11 [vnc|sdl|tcp]
-termux-docker-qemu <os> ssh [command...]
+termux-docker-qemu list
+termux-docker-qemu install ubuntu
+termux-docker-qemu install kali
+termux-docker-qemu install debian
+termux-docker-qemu install alpine
+```
+
+Options:
+
+```bash
+termux-docker-qemu install ubuntu --size 40   # disk size in GiB (default 30, minimum 8)
+termux-docker-qemu install ubuntu --force     # recreate the disk
+termux-docker-qemu install ubuntu --no-verify # skip checksum verification
+```
+
+Non-interactive post-install (for scripts):
+
+```bash
+TERMUX_DOCKER_QEMU_OS=ubuntu pkg install termux-docker-qemu
+```
+
+## Commands
+
+```bash
+termux-docker-qemu list
+termux-docker-qemu install <os> [--size GiB] [--force] [--no-verify]
+termux-docker-qemu remove <os> [--force]
+
+termux-docker-qemu <os>                  # serial console
+termux-docker-qemu <os> ssh [cmd...]     # SSH into the guest
+termux-docker-qemu <os> x11              # graphical mode menu
+termux-docker-qemu <os> x11 vnc          # VNC on 5900 + offset
+termux-docker-qemu <os> x11 sdl          # SDL through Termux:X11
+termux-docker-qemu <os> x11 tcp          # direct X11 socket bridge
+termux-docker-qemu <os> x11-setup        # install XFCE inside the guest
+
 termux-docker-qemu <os> snapshot [name]
 termux-docker-qemu <os> snapshots
 termux-docker-qemu <os> restore <name>
 termux-docker-qemu <os> snapshot-delete <name>
+
 termux-docker-qemu ssh-setup [os]
-termux-docker-qemu --help
 ```
 
-### Modes of Operation
+## Cloud provisioning (Ubuntu, Kali, Debian)
 
-**1. Headless (no display, serial console + SSH)**
+`install` performs these steps without user interaction:
+
+1. Download the vendor image and verify its checksum (`SHA256SUMS` or
+   `SHA512SUMS`).
+2. Convert it to QCOW2 (Kali ships a `.tar.xz` with a raw disk) and grow it.
+3. Generate a cloud-init seed (`user-data`, `meta-data`) with:
+   - the profile user, sudo without password, `/bin/bash`
+   - the device SSH public key
+   - a random password (also stored in `credentials.txt`)
+   - root partition growth
+   - a `termux-docker-qemu.service` unit that, on every boot, mounts the
+     shared folder, applies the console size and installs/enables Docker
+   - a best-effort persistent 9p mount for the shared folder (skipped
+     cleanly on kernels that do not ship 9p, such as Kali's and Debian's)
+4. Serve the seed over HTTP on `127.0.0.1` and boot QEMU with
+   `-smbios type=1,serial=ds=nocloud-net;s=http://10.0.2.2:PORT/`.
+   The guest reaches the host loopback through SLIRP; no port is exposed on
+   the LAN and no ISO/`cloud-localds` is needed.
+5. Wait for a real SSH handshake (not just an open TCP port), poll
+   `cloud-init status` until it reports `done`, shut the VM down and mark
+   `.provisioned`. Docker is installed during this step, so `install` only
+   reports success when the guest is actually ready.
+
+The first boot takes **10–25 minutes** under TCG (the launcher allows up to 45
+minutes before giving up), because the guest also installs Docker. The log is
+kept at:
+
+```text
+~/.local/share/termux-docker-qemu/<os>/first-boot.log
+```
+
+Credentials are stored at:
+
+```text
+~/.local/share/termux-docker-qemu/<os>/credentials.txt
+```
 
 ```bash
-termux-docker-qemu alpine
+termux-docker-qemu ubuntu ssh
 ```
 
-Starts the VM without graphical output on the QEMU serial console. Port 2222 on the host is forwarded to SSH in the guest:
+## Guest boot setup (Docker, shared folder, console size)
+
+Every cloud guest receives an idempotent init script plus a systemd unit. On
+each boot the unit:
+
+1. mounts `/termux2<os>` from the 9p share when the kernel supports it and
+   records it in `/etc/fstab` (best-effort, never fatal);
+2. writes `/etc/profile.d/termux-docker-qemu.sh`, which applies the terminal
+   size from `/termux2<os>/screen.txt` at login;
+3. installs `docker.io` when it is missing, then enables and starts
+   `docker.service` and adds the profile user to the `docker` group.
+
+The launcher refreshes `screen.txt` before every headless start, so the guest
+console matches the Termux window. Alpine gets the same behaviour from
+`/etc/profile.d/ashrc.sh` at first login.
+
+After provisioning, Docker is already usable:
 
 ```bash
-termux-docker-qemu alpine ssh
-# or
-ssh -p 2222 root@127.0.0.1
+termux-docker-qemu ubuntu ssh 'docker run --rm hello-world'
 ```
 
-**2. X11 / SDL display (VirtIO 3D hardware acceleration)**
+The user joins the `docker` group during the first boot; the new membership
+applies to the next login (including SSH sessions).
+
+## Alpine
+
+Alpine keeps the upstream interactive installer, but the helper files are
+served from the package itself instead of GitHub:
 
 ```bash
-termux-docker-qemu alpine x11 sdl
+termux-docker-qemu install alpine
 ```
 
-Launches the VM with an SDL window using VirtIO-GPU 3D (virgl) through Termux:X11.
-
-**3. X11 / VNC display**
-
-```bash
-termux-docker-qemu alpine x11 vnc
-```
-
-QEMU serves its framebuffer over VNC on `127.0.0.1:5900`. Connect with any VNC client on the same device.
-
-**4. Direct X11 TCP bridge (ultra lightweight)**
-
-```bash
-termux-docker-qemu alpine x11 tcp
-```
-
-Launches QEMU in headless mode (`-nographic`) while bridging the host Termux:X11 socket to TCP port 6000 via `socat`. Alpine applications send X11 drawing commands directly over TCP to the host display, without QEMU framebuffer translation. Inside Alpine:
+Inside the guest (root):
 
 ```sh
-source /termux2alpine/x11_env.sh
-xfce4-terminal &   # or xfce4-session &
+setup-interfaces && ifup eth0
+echo 'nameserver 8.8.8.8' >> /etc/resolv.conf
+wget http://10.0.2.2:PORT/ashrc.sh -O /etc/profile.d/ashrc.sh
+wget http://10.0.2.2:PORT/answerfile.alpine
+apk add tzdata
+setup-alpine -f answerfile.alpine
+poweroff
 ```
 
-### SSH access
+The exact URL and port are printed by the launcher.
 
-Print the key that must be authorized inside the guest:
+## Graphical desktop (optional)
+
+The VM is always usable as a CLI system. To add XFCE **inside the guest**:
 
 ```bash
-termux-docker-qemu ssh-setup
+termux-docker-qemu <os> x11-setup
+termux-docker-qemu <os> ssh 'sudo reboot'
 ```
 
-The key pair is created on the first run: `ssh-setup` generates an ed25519 key with no passphrase at `~/.ssh/id_alpine_qemu` when none exists, then prints only its **public** half. It is per device (nothing is baked into the package), and later runs reuse the same key instead of regenerating it. If `ssh-keygen` is missing it asks for `pkg install openssh`.
+`x11-setup` detects `apk` or `apt`, installs Xorg, XFCE, LightDM and Mesa, and
+enables autologin. It is idempotent and only runs when you ask for it.
 
-Copy the printed `echo 'ssh-ed25519 ...' >> /root/.ssh/authorized_keys` line into the guest console (the helper also lists the `openssh`, `rc-update` and `rc-service` steps). Then:
+It also tunes `xfwm4` for QEMU's emulated VGA, which has no GPU and never
+delivers vblank events: compositing is off, `vblank_mode=off` is written to
+xfconf, a small wrapper forces the same flags, and a one-shot autostart entry
+restarts the window manager after login. Without that the desktop can stay
+black with only the cursor drawn. If you change those settings yourself and the
+screen goes black, restore them with:
 
 ```bash
-termux-docker-qemu alpine ssh
-termux-docker-qemu alpine ssh 'docker ps'
+termux-docker-qemu <os> ssh 'DISPLAY=:0 xfconf-query -c xfwm4 -p /general/vblank_mode -s off'
 ```
 
-The private key defaults to `~/.ssh/id_alpine_qemu`; override it with `QEMU_SSH_KEY`. The user defaults to `root` (`QEMU_SSH_USER`).
+The first desktop login is slow under TCG: the panel and wallpaper can take a
+couple of minutes to appear after the X server starts.
 
-### Backups and snapshots
+Then start the VM in one of these modes:
 
-The guest disk is a QCOW2 image at `~/.local/share/termux-docker-qemu/<os>/<os>.qcow2`, so QEMU's internal snapshots can be used as cheap checkpoints (copy-on-write, only the changed blocks are stored). Stop the VM first:
+| Mode | Needs in the guest | Needs in Termux | Notes |
+|---|---|---|---|
+| `x11 vnc` | Xorg + desktop | a VNC client | works without Termux:X11 |
+| `x11 sdl` | Xorg + desktop | `termux-x11-nightly`, `xdotool` | native fullscreen, virgl |
+| `x11 tcp` | only X client libraries | `termux-x11-nightly`, `socat` | lightest: no desktop needed |
+
+`x11 tcp` exports `DISPLAY=10.0.2.2:0` inside the guest. GUI programs run in the
+VM and draw directly on Termux:X11; the guest does not need an X server.
+
+The launcher checks the real capabilities (`termux-x11`, `socat`, `xdotool`,
+`xrandr`) instead of requiring a specific meta-package. If something is
+missing it prints the exact `pkg install` line.
+
+The companion package also ships a small host-side checker:
 
 ```bash
-termux-docker-qemu alpine snapshots              # list
-termux-docker-qemu alpine snapshot before-update # create (name is optional)
-termux-docker-qemu alpine restore before-update  # roll back
-termux-docker-qemu alpine snapshot-delete before-update
+termux-docker-qemu-x11 check    # which pieces are present
+termux-docker-qemu-x11 start    # open Termux:X11 and start its X server
+termux-docker-qemu-x11 stop
 ```
 
-For a full external copy (also valid while the VM is stopped):
+### Coexistence with termux-desktop-xfce / termux-desktop-bspwm
+
+Those packages are full Termux desktops and are **not** dependencies of this
+package. If they are already installed:
+
+- the launcher reuses the running `termux-x11` server;
+- it does not start `xfwm4` when another window manager is active;
+- the QEMU SDL window opens inside the existing session.
+
+Both are listed in `suggests` as alternatives, never as requirements.
+
+## Shared folder
+
+Each VM gets a 9p share:
+
+| Profile | Host path | Guest path | Mount tag |
+|---|---|---|---|
+| alpine | `~/.local/share/termux-docker-qemu/alpine/termux2alpine` | `/termux2alpine` | `termux2alpine` |
+| ubuntu | `.../ubuntu/termux2ubuntu` | `/termux2ubuntu` | `termux2ubuntu` |
+| kali | `.../kali/termux2kali` | `/termux2kali` | `termux2kali` |
+| debian | `.../debian/termux2debian` | `/termux2debian` | `termux2debian` |
+
+Cloud guests mount it from the boot unit (`termux-docker-qemu.service`), which
+also applies the console size. Alpine mounts it from
+`/etc/profile.d/ashrc.sh`. Files are created with permissive modes so a
+non-root guest user can write to the share, and the exported directory itself
+is set to `0777` (Termux's umask is `0077`, which would otherwise leave it at
+`0700` and make the guest user unable to enter it). The share uses
+`security_model=none`: Android does not allow the `chown` that `passthrough`
+performs for every file the guest creates.
+
+The mount is best-effort. The trimmed **cloud kernels of Kali
+(`kali-cloud-amd64`) and Debian (`deb13-cloud-amd64`) ship without the 9p
+modules**, so `/termux2kali` and `/termux2debian` stay unmounted there and
+cloud-init still finishes cleanly. The console size travels through the same
+share, so it is applied only where 9p exists. Options on those guests:
 
 ```bash
-cp -a ~/.local/share/termux-docker-qemu ~/.local/share/termux-docker-qemu.bak
+# quick one-off transfers
+scp -P 2224 file kali@127.0.0.1:/tmp/      # Debian: -P 2225
+
+# or install a kernel that includes 9p inside the guest
+termux-docker-qemu kali ssh 'sudo apt-get install -y linux-image-amd64 && sudo reboot'
 ```
 
-### Upgrading and data safety
-
-- The package **never deletes** `~/.local/share/termux-docker-qemu`: upgrades keep the image, and even `pkg uninstall` leaves it in place (delete it manually when you no longer need it).
-- When an image already exists, the `postinst` script does **not** run the installer again: `pkg upgrade` is non-interactive and does not reset the guest.
-- To force a fresh installation (wiping the guest), remove the image and reinstall:
-
-  ```bash
-  rm -f ~/.local/share/termux-docker-qemu/alpine/alpine.qcow2
-  pkg reinstall termux-docker-qemu
-  ```
-
-  `TERMUX_DOCKER_QEMU_REINSTALL=1 pkg reinstall termux-docker-qemu` forces the installer to run again (it will ask whether to overwrite the existing image).
-
-#### Upgrading from 0.9.5 or older (important)
-
-Versions up to and including **0.9.5** shipped a `prerm` script that removed the whole data directory on *any* removal step, including the one apt runs **before upgrading**. Upgrading from such a version therefore deletes the VM images unless the old script is neutralized first. Run this once, before `pkg upgrade`:
+Ubuntu's cloud kernel does include 9p, so the share works out of the box there.
+In `x11 tcp` mode on Kali or Debian, export the display manually:
 
 ```bash
-PRERM="$PREFIX/var/lib/dpkg/info/termux-docker-qemu.prerm"
-cp -a "$PRERM" "$PRERM.bak"
-printf '#!/data/data/com.termux/files/usr/bin/bash\nexit 0\n' > "$PRERM"
-chmod 755 "$PRERM"
+export DISPLAY=10.0.2.2:0
 ```
 
-Optionally keep a copy of the data as well:
+## Snapshots
+
+QCOW2 internal snapshots are cheap and do not copy the disk:
 
 ```bash
-cp -a ~/.local/share/termux-docker-qemu ~/.local/share/termux-docker-qemu.bak
+termux-docker-qemu kali snapshot before-upgrade
+termux-docker-qemu kali snapshots
+termux-docker-qemu kali restore before-upgrade
+termux-docker-qemu kali snapshot-delete before-upgrade
 ```
 
-After that, `pkg upgrade termux-docker-qemu` installs 0.10.0 and keeps the existing guest. The new package ships a safe `prerm`, so this workaround is only needed once.
+Take a snapshot before `apt upgrade` on Kali: it is a rolling release.
 
+## Environment variables
 
-### Port forwards
-
-The guest runs behind QEMU's user-mode network (SLIRP). Only host-to-guest forwards are opened:
-
-| Host port | Guest port | Service |
+| Variable | Default | Meaning |
 |---|---|---|
-| `8080` | `80` | HTTP server in the guest |
-| `2222` | `22` | SSH |
-| `2121` | `21` | FTP control channel (passive data ports are not forwarded) |
-| `8000` | `8000` | Generic web/app server |
-| `5900` | `5900` | VNC server running inside the guest |
-| `1080` | `1080` | SOCKS proxy |
+| `QEMU_RAM` | `min(half of RAM+swap, 4096)` | guest RAM in MiB |
+| `QEMU_SMP` | `min(nproc, 4)` | vCPUs |
+| `QEMU_CPU` | `qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt` | CPU model (AVX disabled on purpose) |
+| `QEMU_BIND` | `127.0.0.1` | bind address for forwards and VNC |
+| `QEMU_NET` | `10.0.2.0/24` | SLIRP network |
+| `QEMU_DHCPSTART` | `<net>.15` | first DHCP lease |
+| `QEMU_CACHE` | `writeback` | `writeback`, `unsafe` or `none` |
+| `QEMU_FIRMWARE` | profile value | `uefi` or `bios` override |
+| `QEMU_SSH_PORT` | `2222 + offset` | host SSH port |
+| `QEMU_HTTP_PORT` | `8080 + offset` | host HTTP port (guest 80) |
+| `QEMU_FTP_PORT` | `2121 + offset` | host FTP port (guest 21) |
+| `QEMU_APP_PORT` | `8000 + offset` | host app port (guest 8000) |
+| `QEMU_VNC_PORT` | `5900 + offset` | QEMU VNC port |
+| `QEMU_SOCKS_PORT` | `1080 + offset` | host SOCKS port (guest 1080) |
+| `QEMU_SSH_USER` | profile user | SSH user |
+| `QEMU_SSH_KEY` | `~/.ssh/id_termux_qemu` | private key |
+| `QEMU_EXTRA_ARGS` | empty | extra `qemu-system-x86_64` arguments |
+| `QEMU_PRINT` | `0` | print the QEMU command and exit |
 
-Notes:
+Port offsets: alpine `+0`, ubuntu `+1`, kali `+2`, debian `+3`. This allows
+several VMs to run at the same time.
 
-- Services inside the guest must listen on `0.0.0.0` to be reachable through a forward.
-- All forwards bind to `QEMU_BIND` (`127.0.0.1` by default). Set `QEMU_BIND=0.0.0.0` only if you need access from other devices on your network.
-- In `x11 vnc` mode QEMU itself uses port 5900, so the guest VNC forward is skipped. Set `QEMU_VNC_PORT` to a different port if you need both.
-- QEMU only warns when a forward cannot be bound, so the launcher checks the host ports first and warns if one is already in use.
-- The guest cannot be reached from the LAN and does not answer ARP for LAN hosts: everything leaves through QEMU's NAT. This is why the guest network must not reuse the Wi-Fi subnet.
+## Data layout
 
-### Environment variables
+```text
+~/.local/share/termux-docker-qemu/
+└── ubuntu/
+    ├── ubuntu.qcow2
+    ├── .provisioned
+    ├── credentials.txt
+    ├── known_hosts
+    ├── first-boot.log
+    ├── cache/
+    ├── seed/
+    └── termux2ubuntu/
+```
 
-| Variable | Default | Description |
-|---|---|---|
-| `QEMU_CPU` | `qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt` | Guest CPU model. Use `max` only if a workload needs AVX (TCG AVX2 is incomplete) |
-| `QEMU_RAM` | half of `MemTotal + SwapTotal`, clamped to 1-12 GiB | Guest RAM in MiB |
-| `QEMU_SMP` | `min(nproc, 4)` | Guest vCPUs |
-| `QEMU_BIND` | `127.0.0.1` | Address used for port forwards and VNC |
-| `QEMU_NET` | `10.0.2.0/24` | SLIRP guest subnet |
-| `QEMU_DHCPSTART` | `<net>.15` | First DHCP lease |
-| `QEMU_CACHE` | `writeback` | Disk cache (`writeback`, `unsafe`, `none`) |
-| `QEMU_EXTRA_ARGS` | empty | Extra arguments for `qemu-system-x86_64` (word-split) |
-| `QEMU_SSH_PORT` | `2222` | Forwarded SSH port |
-| `QEMU_HTTP_PORT` | `8080` | Forwarded HTTP port (guest 80) |
-| `QEMU_FTP_PORT` | `2121` | Forwarded FTP port (guest 21) |
-| `QEMU_APP_PORT` | `8000` | Forwarded app port (guest 8000) |
-| `QEMU_VNC_PORT` | `5900` | Forwarded guest VNC port (guest 5900) |
-| `QEMU_SOCKS_PORT` | `1080` | Forwarded SOCKS port (guest 1080) |
-| `QEMU_SSH_USER` | `root` | SSH user |
-| `QEMU_SSH_KEY` | `~/.ssh/id_alpine_qemu` | SSH private key (auto-created by `ssh-setup`) |
-| `QEMU_PRINT` | unset | Set to `1` to print the assembled QEMU command and exit |
-
-Examples:
+`prerm` and `postrm` never delete this directory. Remove a VM explicitly:
 
 ```bash
-QEMU_RAM=4096 QEMU_SMP=2 termux-docker-qemu alpine
-QEMU_RAM=12288 termux-docker-qemu alpine
-QEMU_HTTP_PORT=9090 QEMU_BIND=0.0.0.0 termux-docker-qemu alpine
-QEMU_PRINT=1 termux-docker-qemu alpine x11
+termux-docker-qemu remove ubuntu
 ```
-
----
-
-### Initial Setup (manual)
-
-The package handles this automatically, but the steps can be reproduced by hand:
-
-```bash
-# 1. Install QEMU
-pkg install qemu-utils qemu-common qemu-system-x86-64
-
-# 2. Download an Alpine Linux (virt-optimised) ISO
-mkdir alpine && cd alpine
-wget http://dl-cdn.alpinelinux.org/alpine/v3.23/releases/x86_64/alpine-virt-3.23.4-x86_64.iso
-
-# 3. Create the disk image
-qemu-img create -f qcow2 alpine.qcow2 30G
-
-# 4. Boot the installer
-qemu-system-x86_64 -machine q35 -m 1024 -smp 2 \
-  -cpu qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt \
-  -drive if=pflash,format=raw,read-only=on,file=$PREFIX/share/qemu/edk2-x86_64-code.fd \
-  -netdev user,id=n1,net=10.0.2.0/24,dhcpstart=10.0.2.15,hostfwd=tcp:127.0.0.1:2222-:22 \
-  -device virtio-net,netdev=n1 \
-  -drive file=alpine.qcow2,if=virtio,format=qcow2,cache=writeback,discard=on \
-  -cdrom alpine-virt-3.23.4-x86_64.iso \
-  -nographic
-
-# 5. Log in as root (no password), set up the network
-setup-interfaces   # press Enter for the defaults
-ifup eth0
-
-# 6. Download the answerfile and patch the serial console
-wget https://gist.githubusercontent.com/oofnikj/e79aef095cd08756f7f26ed244355d62/raw/answerfile
-sed -i -E 's/(local kernel_opts)=.*/\1="console=ttyS0"/' /sbin/setup-disk
-
-# 7. Run the installation
-setup-alpine -f answerfile
-
-# 8. Power off, then boot without the CD-ROM
-qemu-system-x86_64 -machine q35 -m 2048 -smp 2 \
-  -cpu qemu64,+ssse3,+sse4.1,+sse4.2,+popcnt \
-  -drive if=pflash,format=raw,read-only=on,file=$PREFIX/share/qemu/edk2-x86_64-code.fd \
-  -netdev user,id=n1,net=10.0.2.0/24,dhcpstart=10.0.2.15,hostfwd=tcp:127.0.0.1:2222-:22 \
-  -device virtio-net,netdev=n1 \
-  -drive file=alpine.qcow2,if=virtio,format=qcow2,cache=writeback,discard=on \
-  -nographic
-
-# 9. Install Docker and enable it on boot
-apk update && apk add docker
-service docker start
-rc-update add docker
-```
-
-### Useful Key Bindings
-
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl+a x` | Quit QEMU emulation |
-| `Ctrl+a h` | Toggle QEMU monitor console |
-
----
-
-## VirtIO-GPU Acceleration
-
-Starting with **version 0.9.4**, `termux-docker-qemu` supports hardware-accelerated graphics via the **virgl** (VirtIO-GPU 3D) pipeline.
-
-### How It Works
-
-Instead of the default software renderer, the VM is started with:
-
-```bash
--device virtio-vga-gl \
--display sdl,gl=on
-```
-
-- `-device virtio-vga-gl` — exposes a VirtIO-GPU device with OpenGL passthrough to the guest.
-- `-display sdl,gl=on` — enables the SDL display backend with host OpenGL acceleration, feeding real GPU frames to the guest through virgl.
-
-This replaces software rendering (llvmpipe/softpipe) with the host GPU pipeline, delivering significantly better 2D/3D performance inside the VM.
-
-### Guest Setup (Alpine Linux)
-
-After booting with VirtIO-GPU, install the required Mesa drivers inside Alpine:
-
-```bash
-apk add mesa-dri-gallium mesa-egl mesa-gl
-```
-
-- `mesa-dri-gallium` — Gallium3D DRI drivers (virgl backend).
-- `mesa-egl` — EGL support for hardware-accelerated rendering.
-- `mesa-gl` — OpenGL library.
-
-### Requirements
-
-- Termux:X11 must be running before launching the VM.
-- The host device must support OpenGL ES 3.0 or higher (most modern Android devices).
-- Use `sdl` mode (`termux-docker-qemu alpine x11 sdl`) to take advantage of GPU acceleration.
-
----
-
-## Direct X11 TCP Bridge (Ultra-Lightweight Display)
-
-Starting with **version 0.9.4**, `termux-docker-qemu` also introduces the **TCP Bridge** mode (`termux-docker-qemu alpine x11 tcp`).
-
-### How It Works
-
-1. **Zero QEMU Framebuffer Overhead**: QEMU runs in `-nographic` mode, consuming minimal host CPU.
-2. **Dynamic Socket Bridge**: A `socat` background process bridges host TCP port `6000` directly to Termux:X11's UNIX domain socket (`${PREFIX}/tmp/.X11-unix/X0`).
-3. **Fixed Gateway Address**: The host is always `10.0.2.2` in the guest SLIRP network, so the bridge writes `DISPLAY=10.0.2.2:0` into `/termux2alpine/x11_env.sh`.
-
-### Usage inside Alpine
-
-```sh
-source /termux2alpine/x11_env.sh  # exports DISPLAY=10.0.2.2:0
-xfce4-terminal &                 # opens a window directly in Termux:X11
-# or launch the full session:
-xfce4-session &
-```
-
----
 
 ## Troubleshooting
 
-### `Illegal instruction` inside the guest
+**The guest does not answer on SSH.** Check
+`~/.local/share/termux-docker-qemu/<os>/first-boot.log`. Under TCG the first
+boot is slow; give it up to 15 minutes before assuming it failed.
 
-QEMU treats SSE4.1 and SSE4.2 as independent CPUID bits. Advertising `sse4.2` without `sse4.1` produces a CPU that cannot exist in real hardware, and binaries that use SSE4.1 (Bun/opencode, parts of Firefox, ...) crash with `SIGILL`. The default CPU model includes both. AVX/AVX2 is intentionally not advertised because QEMU's TCG AVX2 emulation is incomplete; use `QEMU_CPU=max` only if a workload requires AVX.
+**Cloud-init did not apply the seed.** Verify that `busybox` is installed and
+that `QEMU_NET` is not the same subnet as your LAN. Reinstall with
+`--force` to regenerate the seed.
 
-### A forwarded port does not work
+**A guest boots but SSH stops answering after a reboot.** The seed ships a
+`systemd-networkd` unit (`20-termux-dhcp.network`) that asks for DHCP on every
+boot, so images whose own network config is only applied on the first boot
+(Kali's, for example) still come up. If you disabled it inside the guest,
+restore it or run `netplan generate && systemctl restart systemd-networkd`.
 
-Check that the host port is free, that the VM is running, and that the service inside the guest listens on `0.0.0.0`:
+**The 9p share is not writable.** The share is mounted with permissive modes
+(`fmode=0666,dmode=0777`) and the launcher `chmod 777`s the exported directory
+before each boot. If the guest kernel lacks 9p support (the cloud kernels of
+Kali and Debian), the mount is skipped on purpose: use `scp`/`sftp` or install
+`linux-image-amd64` inside the guest. On other guests, install the extra
+modules (`linux-modules-extra-*`) or use `scp`.
 
-```bash
-nc -z 127.0.0.1 2222 && echo "SSH forward OK"
-```
+**Android kills QEMU in the background.** Run `termux-wake-lock` before a long
+first boot or a big `apt upgrade`.
 
-If the port is taken, pick another one with the matching `QEMU_*_PORT` variable.
+**Port already in use.** Each profile has its own offset, but two instances of
+the same profile collide. Override `QEMU_SSH_PORT`, `QEMU_VNC_PORT`, etc.
 
-### `x11 vnc` does not start
+## About NetHunter
 
-QEMU's own VNC server and a VNC server inside the guest both default to port 5900. The launcher skips the guest forward in that mode; if you need both, run the guest server on another port with `QEMU_VNC_PORT=5901`.
+Kali Linux is supported as a normal VM. **NetHunter is not**: it is an Android
+ROM + kernel + app layer, and its HID/BadUSB, 802.11 injection and Bluetooth
+features need the phone hardware. A QEMU guest has no access to those. Use
+NetHunter Rootless (proot) or a supported NetHunter ROM if you need those
+capabilities.
 
-### `Failed to get shared "write" lock`
-
-The VM is already running (or a previous QEMU process did not exit). Close it before starting a second instance.
-
-### Update or reinstall
-
-```bash
-pkg update
-pkg install termux-docker-qemu
-```
-
-Verify that the command is available with `command -v termux-docker-qemu`. If the package was recently installed, open a new shell so the updated `PATH` is loaded.
-
----
-
-## Package details
-
-| Field | Value |
-|---|---|
-| Package | `termux-docker-qemu` |
-| Version | `0.10.0` |
-| Architecture | `all` |
-| Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
-| Source | [https://github.com/ivam3/termux-packages](https://github.com/ivam3/termux-packages) |
-| Website | [https://www.docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop) |
-| Dependencies | openssh, wget, samba, procps, coreutils, xorg-xrandr, xfwm4, xdotool, termux-x11-nightly, qemu-utils, qemu-common, qemu-system-x86-64 |
-| Suggests | i-haklab |
-
-## License
-
-See the upstream source for the license terms that apply to this package and its bundled sources.
-
-## Part of i-HakLab
-
-This package is part of the [i-HakLab](https://github.com/Ivam3/i-HakLab) ecosystem, a cybersecurity and pentesting toolkit for Android/Termux.
+## Uninstall
 
 ```bash
-pkg install i-haklab
+pkg uninstall termux-docker-qemu
 ```
+
+The VM data stays in `~/.local/share/termux-docker-qemu`. Delete it manually
+when you no longer need it.

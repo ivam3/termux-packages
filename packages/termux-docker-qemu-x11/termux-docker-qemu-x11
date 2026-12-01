@@ -1,0 +1,119 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# termux-docker-qemu-x11 - Termux host side of the QEMU graphical modes.
+#
+# This package only provides the Termux side (Termux:X11 app, socat, xdotool,
+# xrandr, xfwm4). The desktop inside the VM is installed by:
+#     termux-docker-qemu <os> x11-setup
+set -Eeuo pipefail
+IFS=$'\n\t'
+
+# ==============================
+# CONFIGURATION
+# ==============================
+VERSION="0.1.0"
+DISPLAY_NUM="${DISPLAY_NUM:-:0}"
+X11_SOCKET="${PREFIX:-/data/data/com.termux/files/usr}/tmp/.X11-unix/X${DISPLAY_NUM#:}"
+
+# Colors
+CYAN="\033[36m"
+GREEN="\033[32m"
+RED="\033[31m"
+YELLOW="\033[33m"
+DIM="\033[2m"
+RESET="\033[0m"
+
+# Msg
+info() { printf "%b[📢]%b %b%s%b\n" "$CYAN" "$RESET" "$DIM" "$*" "$RESET"; }
+msg()  { printf "[➡] %s\n" "$*"; }
+ok()   { printf "%b[✔]%b %s\n" "$GREEN" "$RESET" "$*"; }
+warn() { printf "%b[!]%b %s\n" "$YELLOW" "$RESET" "$*"; }
+tip()  { printf "%b[💡]%b %s\n" "$YELLOW" "$RESET" "$*"; }
+err()  { printf "%b[❌]%b %s\n" "$RED" "$RESET" "$*" >&2; }
+
+# ==============================
+# USAGE
+# ==============================
+usage() {
+    cat <<EOF
+termux-docker-qemu-x11 ${VERSION} - Termux side of the QEMU graphical modes
+
+Usage:
+  termux-docker-qemu-x11 check     # verify the host display stack
+  termux-docker-qemu-x11 start     # open Termux:X11 and start its X server
+  termux-docker-qemu-x11 stop      # stop the X server started here
+
+Then from termux-docker-qemu:
+  termux-docker-qemu <os> x11 sdl   # native fullscreen window
+  termux-docker-qemu <os> x11 tcp   # X11 socket bridge (lightest)
+  termux-docker-qemu <os> x11 vnc   # no Termux:X11 needed at all
+EOF
+}
+
+# ==============================
+# COMMANDS
+# ==============================
+cmd_check() {
+    local rc=0 name cmd hint
+    printf '%-18s %-10s %s\n' "COMPONENT" "STATE" "PACKAGE"
+    while IFS='|' read -r name cmd hint; do
+        if command -v "$cmd" >/dev/null 2>&1; then
+            printf '%-18s %b%-10s%b %s\n' "$name" "$GREEN" "ok" "$RESET" "$hint"
+        else
+            printf '%-18s %b%-10s%b %s\n' "$name" "$RED" "missing" "$RESET" "$hint"
+            rc=1
+        fi
+    done <<'EOF'
+Termux:X11|termux-x11|termux-x11-nightly
+socat|socat|socat (x11 tcp mode)
+xdotool|xdotool|xdotool (fullscreen)
+xrandr|xrandr|xorg-xrandr (resolution)
+xfwm4|xfwm4|xfwm4 (optional window manager)
+EOF
+    echo
+    if pgrep -f "com.termux.x11" >/dev/null 2>&1; then
+        info "Termux:X11 app is running"
+    else
+        warn "Termux:X11 app is not running (try: termux-docker-qemu-x11 start)"
+    fi
+    if [[ -S "$X11_SOCKET" ]]; then
+        info "X server socket present: $X11_SOCKET"
+    else
+        warn "no X server socket at $X11_SOCKET"
+    fi
+    return "$rc"
+}
+
+cmd_start() {
+    if ! pgrep -f "com.termux.x11" >/dev/null 2>&1; then
+        info "Opening the Termux:X11 app..."
+        am start -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1 || true
+    fi
+    if pgrep -f "termux-x11 ${DISPLAY_NUM}" >/dev/null 2>&1; then
+        ok "termux-x11 ${DISPLAY_NUM} is already running"
+        return 0
+    fi
+    info "Starting termux-x11 ${DISPLAY_NUM}..."
+    nohup termux-x11 "$DISPLAY_NUM" >/dev/null 2>&1 &
+    sleep 1
+    ok "Started. Termux:X11 will show the desktop when a VM connects."
+}
+
+cmd_stop() {
+    if pgrep -f "termux-x11 ${DISPLAY_NUM}" >/dev/null 2>&1; then
+        pkill -f "termux-x11 ${DISPLAY_NUM}" 2>/dev/null || true
+        ok "Stopped termux-x11 ${DISPLAY_NUM}"
+    else
+        warn "termux-x11 ${DISPLAY_NUM} is not running"
+    fi
+}
+
+# ==============================
+# ENTRY POINT
+# ==============================
+case "${1:-}" in
+    check) cmd_check ;;
+    start) cmd_start ;;
+    stop)  cmd_stop ;;
+    -h|--help|help) usage ;;
+    *) usage; exit 1 ;;
+esac
