@@ -153,7 +153,8 @@ the source of truth for that package.
 | [terminus-game](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/terminus-game/README.md) | Terminal port of Terminus, a Linux learning adventure game. |
 | [termux-desktop-bspwm](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/termux-desktop-bspwm/README.md) | Meta-package and default configs for a bspwm tiling desktop on termux-x11. |
 | [termux-desktop-xfce](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/termux-desktop-xfce/README.md) | Set up a beautiful xfce desktop on termux-x11. |
-| [termux-docker-qemu](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/termux-docker-qemu/README.md) | Manage Docker containers from Linux VMs (x86/x86_64/ARMv7/AArch64) using QEMU. Includes VirtIO-GPU acceleration via virgl. |
+| [termux-docker-qemu](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/termux-docker-qemu/README.md) | Run Alpine, Ubuntu 24.04, Kali and Debian x86_64 VMs with QEMU from Termux. Cloud images are provisioned automatically with cloud-init; every guest boots with Docker, the shared folder termux2&lt;os&gt; and the console size. Optional XFCE desktop. |
+| [termux-docker-qemu-x11](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/termux-docker-qemu-x11/README.md) | Host-side Termux:X11, socat, xdotool and xrandr pieces for the graphical modes (SDL, TCP and VNC) of termux-docker-qemu. |
 | [termux-oracle-skill](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/termux-oracle-skill/README.md) | Termux skill for AI coding agents with all context about termux, i-Haklab and Ivam3 termux-packages. |
 | [unshc](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/unshc/README.md) | The Shell Script UnCompiler (UNSHC) decode and decrypt SHC file on X86/x64 architecture. |
 | [vulnx](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/vulnx/README.md) | An intelligent bot auto shell injector that detects vulnerabilities in multiple types of cms. |
@@ -161,7 +162,7 @@ the source of truth for that package.
 | [websploit](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/websploit/README.md) | MITM framework. |
 | [whatweb](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/whatweb/README.md) | Recognises web technologies including content management systems (CMS), blogging platforms, statistic/analytics packages, JavaScript libraries, web servers, and embedded devices. |
 | [wpscan](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/wpscan/README.md) | WordPress security scanner. |
-| [xapt-management](https://github.com/ivam3/xapt-management) | Tkinter graphical frontend for APT on Termux |
+| [xapt-management](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/xapt-management/README.md) | Tkinter graphical frontend for APT on Termux (Xapt 2.0.0) |
 | [xleak](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/xleak/README.md) | A fast terminal Excel viewer with an interactive TUI |
 | [xml2axml](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/xml2axml/README.md) | Encoding xml to axml OR decoding axml to xml |
 | [zaproxy](https://github.com/ivam3/termux-packages/blob/gh-pages/packages/zaproxy/README.md) | The OWASP Zed Attack Proxy (ZAP) is an easy to use integrated penetration testing tool for finding vulnerabilities in web applications |
