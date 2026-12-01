@@ -330,6 +330,7 @@ data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/terminus-game.m
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/termux-apk-make.md i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/termux-desktop-bspwm.md i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/termux-desktop-xfce.md i-haklab
+data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/termux-docker-qemu-x11.md i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/termux-docker-qemu.md i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/termux-oracle-skill.md i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/testsprite.md   i-haklab
@@ -1315,7 +1316,14 @@ data/data/com.termux/files/usr/share/termux-desktop-bspwm/launchers/firefox.desk
 data/data/com.termux/files/usr/share/termux-desktop-bspwm/launchers/thunar.desktop termux-desktop-bspwm
 data/data/com.termux/files/usr/share/termux-desktop-bspwm/wallpaper.jpg          termux-desktop-bspwm
 data/data/com.termux/files/usr/bin/desktop                                       termux-desktop-xfce
+data/data/com.termux/files/usr/bin/termux-docker-qemu-x11                        termux-docker-qemu-x11
+data/data/com.termux/files/usr/share/doc/termux-docker-qemu-x11/README.md        termux-docker-qemu-x11
 data/data/com.termux/files/usr/bin/termux-docker-qemu                            termux-docker-qemu
+data/data/com.termux/files/usr/share/doc/termux-docker-qemu/README.md            termux-docker-qemu
+data/data/com.termux/files/usr/share/termux-docker-qemu/answerfile.alpine        termux-docker-qemu
+data/data/com.termux/files/usr/share/termux-docker-qemu/ashrc.sh                 termux-docker-qemu
+data/data/com.termux/files/usr/share/termux-docker-qemu/guest-init.sh            termux-docker-qemu
+data/data/com.termux/files/usr/share/termux-docker-qemu/x11-setup.sh             termux-docker-qemu
 data/data/com.termux/files/home/.agents/skills/termux-oracle/SKILL.md            termux-oracle-skill
 data/data/com.termux/files/usr/bin/unshc                                         unshc
 data/data/com.termux/files/usr/bin/vulnx                                         vulnx

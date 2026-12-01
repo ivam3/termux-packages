@@ -759,8 +759,8 @@ install_alpine() {
         return 0
     fi
 
-    local version="${ALPINE_VERSION:-v3.23}"
-    local point="${ALPINE_POINT:-3.23.4}"
+    local version="${ALPINE_VERSION:-v3.25}"
+    local point="${ALPINE_POINT:-3.25.0}"
     local iso="alpine-virt-${point}-x86_64.iso"
     local ref="https://dl-cdn.alpinelinux.org/alpine/${version}/releases/x86_64/"
 
