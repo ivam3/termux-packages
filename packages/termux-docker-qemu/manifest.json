@@ -1,6 +1,6 @@
 {
   "name": "termux-docker-qemu",
-  "version": "0.12.0",
+  "version": "1.0.0",
   "arch": "all",
   "homepage": "https://github.com/ivam3/termux-packages",
   "maintainer": "Ivam3 <https://t.me/Ivam3_Bot>",

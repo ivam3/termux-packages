@@ -47,7 +47,7 @@
 # Optional host package for Termux:X11/SDL/TCP:
 #   pkg install termux-docker-qemu-x11
 
-VERSION="0.12.0"
+VERSION="1.0.0"
 
 # COLORS
 W="\e[0m"

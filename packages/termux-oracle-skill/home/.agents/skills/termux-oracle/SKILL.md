@@ -151,7 +151,7 @@ Técnica para ejecutar binarios Linux glibc en Termux (Bionic) sin proot, usada 
 - `proroot`: reemplazo directo de proot. Sin ptrace, rendimiento casi nativo. Solo arm64. `pkg install proroot`.
 
 ### termux-docker-qemu — VMs Linux x86_64 con Docker (replicable sin i-HakLab)
-Paquete de `ivam3/termux-packages`: launcher bash en `$PREFIX/bin` + assets en `$PREFIX/share/termux-docker-qemu` (versión 0.12.0). Resuelve la ausencia de `cgroups`/namespaces de Android ejecutando un Linux completo con QEMU; **Docker corre dentro del invitado**, no en Termux.
+Paquete de `ivam3/termux-packages`: launcher bash en `$PREFIX/bin` + assets en `$PREFIX/share/termux-docker-qemu` (versión 1.0.0). Resuelve la ausencia de `cgroups`/namespaces de Android ejecutando un Linux completo con QEMU; **Docker corre dentro del invitado**, no en Termux.
 
 | Perfil | Imagen | Firmware | Usuario | Offset | Instalación |
 |---|---|---|---|---|---|
