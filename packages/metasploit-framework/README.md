@@ -37,7 +37,7 @@ database helpers. Start with `msfconsole` and use `help` inside the console.
 | Field | Value |
 |---|---|
 | Package | `metasploit-framework` |
-| Version | `6.4.134` |
+| Version | `6.5.15-2` |
 | Architecture | `all` |
 | Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
 | Source | [https://github.com/rapid7/metasploit-framework](https://github.com/rapid7/metasploit-framework) |

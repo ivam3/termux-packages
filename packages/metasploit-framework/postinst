@@ -5,6 +5,9 @@ mkdir -p ${PREFIX}/opt
 msfDir="${PREFIX}/opt/metasploit-framework"
 
 echo "Cloning metasploit-framework ..."
+# Reinstall must refresh the tree: the postinst removes .git at the end, so
+# an existing directory cannot be pulled and would silently keep old code.
+[[ -d "$msfDir" ]] && rm -rf "$msfDir"
 git clone --quiet --depth 1 $msfGit $msfDir
 [[ -d $msfDir ]] || { echo "E: Metasploit directory missing... Aborting.";exit 1;}
 
@@ -25,15 +28,20 @@ gem install --no-document --verbose bundle bundler
 bundle update --bundler 2>/dev/null
 
 ################################
-# Fixing nokogiri version to avoid build issues
-nokogiriVer="1.18.10"
-if ! grep -q "nokogiri', '~> $nokogiriVer" metasploit-framework.gemspec; then
-  line=$(grep -nE "spec.add_runtime_dependency ['\"]nokogiri['\"]" metasploit-framework.gemspec | head -n 1 | cut -d: -f1)
-  if [ -n "$line" ]; then
-    sed -i "${line}s/^/  # /" metasploit-framework.gemspec
-    sed -i "${line}a   spec.add_runtime_dependency 'nokogiri', '~> $nokogiriVer'" metasploit-framework.gemspec
-  fi
-fi
+# Do not pin nokogiri: current Metasploit (Rails 8.1) needs >= 1.19.5, and a
+# hard pin to 1.18.10 makes Bundler fail with an unsolvable dependency graph.
+# The gemspec already declares nokogiri without a version constraint.
+
+# Ship only what msfconsole needs: dev/test pull the git-sourced LicenseFinder
+# and gems that are never loaded at runtime.
+sed -i "/gem 'license_finder'/d" Gemfile
+# Ruby 4.0 ships date >= 3.5 as a default gem; the exact 3.4.1 pin
+# cannot be activated once the default is loaded.
+sed -i "s/spec.add_runtime_dependency 'date', '3.4.1'/spec.add_runtime_dependency 'date'/" metasploit-framework.gemspec
+bundle config set --local without "development test coverage"
+# sqlite3 2.x defaults to its bundled sqlite (needs mini_portile2); Termux
+# ships libsqlite3, so build against the system library instead.
+bundle config set --local build.sqlite3 "--enable-system-libraries"
 
 for i in reline ansi; do 
   find $PREFIX/lib/ruby -iname "$i-[0-9]\.[0-9]\.[0-9].gemspec" -type f|xargs rm 2>/dev/null
@@ -87,7 +95,9 @@ rubyLIBv=$(ls ${PREFIX}/lib/ruby|sort -r|grep -m 1 '[0-9].[0-9].[0-9]')
 rubyLIB="${PREFIX}/lib/ruby/gems/$rubyLIBv"
 gemPost_adap=$(find $rubyLIB -iname "postgresql_adapter.rb")
 sed -i "s@/etc/resolv.conf@${PREFIX}/etc/resolv.conf@g" $msfDir/lib/net/dns/resolver.rb
-sed -i "s|@timestamp_decoder.to_h|**@timestamp_decoder.to_h|g" $gemPost_adap
+# ActiveRecord 8.1 already uses **@timestamp_decoder.to_h. Re-adding the
+# splat produced ****... and broke the postgresql adapter ("No database
+# driver installed"). Nothing to patch here.
 for i in aarch64-linux-android arm-linux-androideabi \
 	i686-linux-android x86_64-linux-android;do
 	if [[ -e "$rubyLIB/${i}/bigdecimal.so" ]]
@@ -161,10 +171,44 @@ if ! pg_ctl -D ${PREFIX}/var/lib/postgresql start --silent;then
 	initdb ${PREFIX}/var/lib/postgresql
 	pg_ctl -D ${PREFIX}/var/lib/postgresql start --silent
 fi
-[[ -z "$(psql postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='msf'")" ]] && createuser msf
-[[ -z "$(psql -l|grep msf_database)" ]] && createdb msf_database
+# The cluster may have been created by another Android UID (restored data),
+# so the current user may not exist as a PostgreSQL role.
+pg_admin=""
+for candidate in "$(id -un)" postgres root; do
+	if psql -U "$candidate" -d postgres -tAc "SELECT 1" >/dev/null 2>&1; then
+		pg_admin="$candidate"; break
+	fi
+done
+if [ -z "$pg_admin" ]; then
+	pg_uid="$(stat -c %u ${PREFIX}/var/lib/postgresql 2>/dev/null)"
+	if [ -n "$pg_uid" ]; then
+		pg_owner="$(awk -F: -v u="$pg_uid" '$3==u{print $1}' /etc/passwd 2>/dev/null | head -n1)"
+		for candidate in "$pg_owner" "u0_a$((pg_uid-10000))"; do
+			[ -n "$candidate" ] || continue
+			if psql -U "$candidate" -d postgres -tAc "SELECT 1" >/dev/null 2>&1; then
+				pg_admin="$candidate"; break
+			fi
+		done
+	fi
+fi
+if [ -z "$pg_admin" ]; then
+	# Last resort: the cluster's superuser role is unknown. Single-user mode
+	# bypasses authentication, so create the current user as a superuser.
+	pg_ctl -D ${PREFIX}/var/lib/postgresql stop -m fast >/dev/null 2>&1
+	printf 'CREATE ROLE "%s" LOGIN SUPERUSER;\n' "$(id -un)" | postgres --single -D ${PREFIX}/var/lib/postgresql postgres >/dev/null 2>&1
+	pg_ctl -D ${PREFIX}/var/lib/postgresql start --silent >/dev/null 2>&1
+	pg_admin="$(id -un)"
+fi
+pg_psql() {
+	if [ -n "$pg_admin" ]; then psql -U "$pg_admin" "$@"; else psql "$@"; fi
+}
+if [ -n "$pg_admin" ] && [ -z "$(pg_psql -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='$(id -un)'")" ]; then
+	pg_psql -d postgres -c "CREATE ROLE \"$(id -un)\" LOGIN SUPERUSER" >/dev/null 2>&1
+fi
+[[ -z "$(pg_psql -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname='msf'")" ]] && pg_psql -c "CREATE ROLE msf LOGIN" >/dev/null 2>&1
+[[ -z "$(pg_psql -l|grep msf_database)" ]] && pg_psql -c "CREATE DATABASE msf_database OWNER msf" >/dev/null 2>&1
 pg_ctl -D ${PREFIX}/var/lib/postgresql restart
-psql -d msf_database -c "ALTER DATABASE msf_database OWNER TO msf;ALTER USER msf WITH PASSWORD ' ';"
+pg_psql -d msf_database -c "ALTER DATABASE msf_database OWNER TO msf;ALTER USER msf WITH PASSWORD ' ';"
 cd;rm -rf $msfDir/.git*
 if [[ ${SHELL} = ${PREFIX}/bin/fish ]]
 then
