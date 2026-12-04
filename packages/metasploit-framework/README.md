@@ -32,12 +32,26 @@ msfdb init
 The package provides the Metasploit Framework console, `msfvenom` and the
 database helpers. Start with `msfconsole` and use `help` inside the console.
 
+## Database
+
+The `postinst` starts PostgreSQL, creates the `msf` role and the
+`msf_database` database and writes `config/database.yml`. To verify:
+
+```bash
+msfconsole -q -x "db_status; exit"
+```
+
+If the cluster was created by a different Android UID (restored data), the
+current user may not exist as a PostgreSQL role yet. The `postinst` and the
+`msfconsole` launcher detect the real superuser and fall back to PostgreSQL
+single-user mode when needed.
+
 ## Package details
 
 | Field | Value |
 |---|---|
 | Package | `metasploit-framework` |
-| Version | `6.5.15-2` |
+| Version | `6.5.15-3` |
 | Architecture | `all` |
 | Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
 | Source | [https://github.com/rapid7/metasploit-framework](https://github.com/rapid7/metasploit-framework) |
@@ -46,12 +60,22 @@ database helpers. Start with `msfconsole` and use `help` inside the console.
 
 ## Troubleshooting
 
-```bash
-pkg update
-pkg install metasploit-framework
-```
+- **`bundle install` fails or no `Gemfile.lock` is generated:** current
+  Metasploit uses Rails 8.1 and needs `nokogiri >= 1.19.5`; the package no
+  longer pins `nokogiri 1.18.10`.
+- **`sqlite3` fails to build:** it is compiled against the system SQLite
+  (`--enable-system-libraries`) because Termux ships `libsqlite3`.
+- **`msfconsole` reports `No database driver installed`:** the old `postinst`
+  duplicated `**@timestamp_decoder.to_h`; ActiveRecord 8.1 already ships the
+  correct call, so the patch is no longer applied.
+- **`role "u0_aXXXX" does not exist`:** the PostgreSQL cluster belongs to
+  another Android UID. Reinstall the package (its `postinst` fixes the roles)
+  or run `fixer` → `RuGiR` → option `01` to regenerate the launcher.
+- **Reinstall the package:** `apt reinstall metasploit-framework` re-clones the
+  framework and reinstalls the gems.
 
-Verify that the command is available with `command -v msfconsole`. If the package was recently installed, open a new shell so the updated `PATH` is loaded.
+Verify the command is available with `command -v msfconsole`. If the package
+was recently installed, open a new shell so the updated `PATH` is loaded.
 
 ## License
 

@@ -943,20 +943,20 @@ SHA256: 7b07dfbfafb28a44f9cfca902d3e6800ec0148abebd4ae88ac934842aa0b5cf3
 SHA512: 1c9ec6a99ecf0af348d901d78f9d8993ed4043ec97cb8774f8aef4719c645a738a478de113bd18bc076c0d180c58698ca89e83c655441a1bc3634ae167d438ab
 
 Package: metasploit-framework
-Version: 6.5.15-2
+Version: 6.5.15-3
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 2
+Installed-Size: 3
 Depends: build-essential, ruby, python, libcap, openjdk-21, termux-tools, autoconf, patchelf, binutils, bison, yarn, clang, coreutils, curl, findutils, gumbo-parser, apr, apr-util, postgresql, openssl, readline, libffi, libgmp, libpcap, libsqlite, libgrpc, libtool, libxml2, libxslt, make, ncurses-utils, ncurses, git, curl, unzip, xz-utils, zip, zlib, tar, xml2axml, termux-elf-cleaner, pkg-config, resolv-conf, aapt, apksigner, apktool
 Suggests: embed, i-haklab
 Homepage: https://github.com/rapid7/metasploit-framework
 Description: Advanced open-source platform for developing, testing and using exploit code. (git-release installer)
-Filename: dists/stable/extras/binary-all/metasploit-framework_6.5.15-2_all.deb
-Size: 5932
-MD5Sum: 2d07554e323b586337c34400e4b29aa6
-SHA1: 278f898a14c5a543872f56023efbc387d941af22
-SHA256: f4cf1bf1ef8dca63896fca088daa5607644bf7ab7652bc73a50f493e4cf7b273
-SHA512: 90fc48bbc65c694d9055e04f635941148fefc917a173a2657cd5a39e9f6f1e0428dcaa0eddcb80a1433d2d762b4ea509091255608732deca7921446e1a017686
+Filename: dists/stable/extras/binary-all/metasploit-framework_6.5.15-3_all.deb
+Size: 6276
+MD5Sum: c6a9c41253707a4d7633a558f77881c2
+SHA1: 2ca76e50f9e86a6d8645afe5aabc4f703968fb88
+SHA256: a9d6344d8f757c431ffc4f5d760a2f54e6ba65304f2ad0a5bfe1e8487af72f62
+SHA512: 8057039228e464a3b5ef15892dfda3e1a521bb7ef97934645770e3ccc7a88ff0fcc84bf652bb90c9e0e9e79f5db716cf4eaada1b491c9195d6fe5b609f43cc3e
 
 Package: mimikatz
 Version: 0.11.0
