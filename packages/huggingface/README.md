@@ -45,6 +45,11 @@ has no Termux wheel and is not compatible with Python 3.14. The package sets
 
 ## Notes
 
+The package pins `huggingface_hub` 1.27.0 on purpose: the 2.x line replaced `httpx`
+with `httpx2`, and no Cactus engine release supports that yet (engine v2.0.1-v2.2.2
+require `huggingface-hub>=1.5,<2.0`). The CLI is available as both `hf` and the
+legacy `huggingface-cli`.
+
 See the official documentation at https://huggingface.co/docs/huggingface_hub for the complete Python and CLI reference.
 
 ## Package details

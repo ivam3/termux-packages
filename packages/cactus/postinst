@@ -7,7 +7,7 @@ set -Eeuo pipefail
 # ==============================
 INSTALL_DIR="${HOME}/.local/share/cactus"
 INSTALL_BIN="${PREFIX}/bin"
-REPO_URL="https://github.com/cactus-compute/cactus"
+REPO_URL="https://github.com/cactus-compute/engine"
 TAG="v2.0.1"
 BUILD_LOG="${INSTALL_DIR}/build.log"
 PIP_TIMEOUT=900
@@ -34,15 +34,38 @@ echo
 
 # ---------- 1. Clone upstream at fixed tag ----------
 msg "1) Cloning upstream repository (${TAG}) ..."
-git clone --quiet --depth 1 --branch "${TAG}" "${REPO_URL}" "${INSTALL_DIR}"
+# The engine was split out of cactus-compute/cactus; that repo now hosts the
+# models, so the CLI and native engine live in cactus-compute/engine.
+if [[ -d "${INSTALL_DIR}/.git" ]] && \
+   git -C "${INSTALL_DIR}" remote get-url origin 2>/dev/null | grep -q "cactus-compute/engine"; then
+  info "Reusing existing checkout at ${INSTALL_DIR}"
+  git -C "${INSTALL_DIR}" fetch --quiet --depth 1 origin "refs/tags/${TAG}:refs/tags/${TAG}"
+  git -C "${INSTALL_DIR}" checkout --quiet -f "${TAG}"
+else
+  # Drop a stale checkout from the old layout (cactus-compute/cactus).
+  rm -rf "${INSTALL_DIR}"
+  git clone --quiet --depth 1 --branch "${TAG}" "${REPO_URL}" "${INSTALL_DIR}"
+fi
 ok "Cloned to ${INSTALL_DIR}"
 
 cd "${INSTALL_DIR}"
 
+if [[ ! -f python/pyproject.toml ]]; then
+  err "Unexpected layout at ${TAG}: python/pyproject.toml not found."
+  exit 1
+fi
+
 # ---------- 2. Patch requires-python for Python >= 3.14 ----------
 msg "2) Patching requires-python for Python 3.14 ..."
-sed -i 's/requires-python = ">=3.10,<3.14"/requires-python = ">=3.10"/' python/pyproject.toml
-ok "patched python/pyproject.toml"
+if grep -q 'requires-python = ">=3.10,<3.14"' python/pyproject.toml; then
+  sed -i 's/requires-python = ">=3.10,<3.14"/requires-python = ">=3.10"/' python/pyproject.toml
+  ok "patched python/pyproject.toml"
+elif grep -q 'requires-python = ">=3.10"' python/pyproject.toml; then
+  ok "python/pyproject.toml already allows Python 3.14"
+else
+  err "requires-python pattern not found in python/pyproject.toml"
+  exit 1
+fi
 
 # ---------- 2b. Patch validate_extracted_bundle for SentencePiece bundles ----------
 msg "2b) Patching bundle validation for SentencePiece tokenizers ..."
@@ -93,21 +116,66 @@ pip install --quiet --no-cache-dir fastapi uvicorn python-multipart httpx "httpc
 ok "runtime deps installed (huggingface_hub comes via 'huggingface' package)"
 
 # ---------- 4. Optional 'convert' stack ----------
-msg "4) Installing 'convert' stack (sentencepiece, protobuf, transformers 5.5.4) ..."
-tip "Only needed for 'cactus convert' (HuggingFace -> CQ weights)."
-if timeout ${PIP_TIMEOUT} pip install --quiet --no-cache-dir sentencepiece protobuf; then
-  ok "sentencepiece + protobuf installed"
+msg "4) Installing 'convert' stack (sentencepiece, safetensors, transformers 5.5.4) ..."
+tip "Only needed for 'cactus convert' (HuggingFace -> CQ weights); failures here are non-fatal."
+
+# 4a) sentencepiece has no Termux wheel, so pip compiles it with cmake. Its
+# setup.py links with -lgomp (GCC OpenMP), but Termux ships libomp.a (clang), so
+# expose a temporary libgomp -> libomp alias for the link step.
+msg "4a) Building sentencepiece (C++, optional) ..."
+GOMP_DIR="$(mktemp -d)"
+ln -sf "${PREFIX}/lib/libomp.a" "${GOMP_DIR}/libgomp.a"
+if LDFLAGS="${LDFLAGS:-} -L${GOMP_DIR}" timeout ${PIP_TIMEOUT} pip install --quiet --no-cache-dir sentencepiece; then
+  ok "sentencepiece installed"
 else
-  warn "sentencepiece/protobuf FAILED or timed out (only 'cactus convert' needs them)."
+  warn "sentencepiece FAILED or timed out (only 'cactus convert' needs it)."
+  warn "Retry later with: pip install sentencepiece protobuf"
 fi
-if timeout ${PIP_TIMEOUT} pip install --quiet --no-cache-dir --no-deps "transformers==5.5.4" \
-   && timeout ${PIP_TIMEOUT} pip install --quiet --no-cache-dir safetensors regex pyyaml; then
-  ok "convert stack installed (transformers 5.5.4 + safetensors/regex/pyyaml)"
+rm -rf "${GOMP_DIR}"
+
+# 4b) safetensors is a Rust extension with no Termux wheel. pip's isolated build
+# compiles the maturin backend from source, which dies in zstd-sys ("Unversioned
+# target triples"), so install maturin's tiny PEP 517 shim (it shells out to the
+# system /usr/bin/maturin) and build safetensors without isolation.
+msg "4b) Building safetensors (Rust) ..."
+if python3 -c "import safetensors" 2>/dev/null; then
+  ok "safetensors already installed"
+elif ! command -v maturin >/dev/null 2>&1; then
+  warn "maturin missing (pkg install maturin); skipping safetensors/transformers."
 else
-  warn "convert stack FAILED or timed out (only 'cactus convert' needs it)."
+  if ! python3 -c "import maturin" 2>/dev/null; then
+    info "Installing maturin's PEP 517 shim (the Termux package ships only the binary) ..."
+    TMP="$(mktemp -d)"
+    if python3 -m pip download --quiet --no-deps --no-binary :all: maturin -d "${TMP}" \
+       && tar -xzf "${TMP}"/maturin-*.tar.gz -C "${TMP}"; then
+      cp -r "${TMP}"/maturin-*/maturin "$(python3 -c 'import site; print(site.getsitepackages()[0])')/"
+    fi
+    rm -rf "${TMP}"
+  fi
+  if python3 -c "import maturin" 2>/dev/null \
+     && timeout ${PIP_TIMEOUT} pip install --quiet --no-cache-dir --no-build-isolation safetensors; then
+    ok "safetensors installed (built with system maturin)"
+  else
+    warn "safetensors FAILED to build (only 'cactus convert' needs it)."
+  fi
 fi
+
+# 4c) transformers 5.x refuses to import without all of its runtime deps, so only
+# install it when they are present; otherwise leave the environment clean.
+if python3 -c "import safetensors" 2>/dev/null; then
+  pip install --quiet --no-cache-dir regex typer pyyaml || warn "regex/typer/pyyaml FAILED."
+  if timeout ${PIP_TIMEOUT} pip install --quiet --no-cache-dir --no-deps "transformers==5.5.4"; then
+    ok "transformers 5.5.4 installed"
+  else
+    warn "transformers FAILED (only 'cactus convert' needs it)."
+  fi
+else
+  warn "transformers skipped: safetensors unavailable (only 'cactus convert' needs it)."
+fi
+
 # transformers 5.5.4 exige tokenizers<=0.23.0 en runtime; relax its check to use apt python-tokenizers 0.23.1
-msg "4b) Relaxing transformers tokenizers version check (apt python-tokenizers 0.23.1) ..."
+msg "4d) Relaxing transformers tokenizers version check (apt python-tokenizers 0.23.1) ..."
+if python3 -c "import transformers" 2>/dev/null; then
 python3 - <<'PY'
 import importlib.util
 from pathlib import Path
@@ -122,6 +190,9 @@ else:
     ok = "already patched"
 print(f"[ ] transformers tokenizers check: {ok}")
 PY
+else
+  info "transformers not installed; tokenizers check patch skipped."
+fi
 
 # ---------- 5. Install the Cactus CLI (editable, global) ----------
 msg "5) Installing the Cactus CLI (editable) ..."

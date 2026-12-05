@@ -64,7 +64,7 @@ Install also: `i-haklab`, `termux-oracle-skill`, `antigravity-cli`, `claude-code
 | Field | Value |
 |---|---|
 | Package | `opencode-v2` |
-| Version | `2.4.1-1` |
+| Version | `2.4.5-1` |
 | Architecture | `aarch64` |
 | Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
 | Source | [https://github.com/anomalyco/opencode](https://github.com/anomalyco/opencode) |

@@ -1,8 +1,8 @@
 {
   "name": "cactus",
-  "version": "2.0.1-3",
+  "version": "2.0.1-4",
   "arch": "all",
-  "homepage": "https://github.com/cactus-compute/cactus",
+  "homepage": "https://github.com/cactus-compute/engine",
   "maintainer": "Ivam3 <https://t.me/Ivam3_Bot>",
   "depends": [
     "python",
@@ -15,6 +15,7 @@
     "pkg-config",
     "libcurl",
     "rust",
+    "maturin",
     "python-numpy",
     "python-pillow",
     "python-torch",
@@ -23,7 +24,9 @@
     "python-tokenizers",
     "termux-elf-cleaner"
   ],
-  "suggests": ["i-haklab"],
+  "suggests": [
+    "i-haklab"
+  ],
   "description": "Hybrid edge-cloud AI engine for mobile devices: on-device LLM/VLM/speech inference (Cactus Engine), quantization, kernels and CLI.",
   "files": {
     "README.md": "/data/data/com.termux/files/usr/share/doc/cactus/README.md"

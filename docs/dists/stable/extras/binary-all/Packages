@@ -240,20 +240,20 @@ SHA256: 81dbde035be61742acea08d22f4e83337880961c345948ab1ca97db6c0192e01
 SHA512: 5017aa996e6ea2d5f64c3f1c7f30b6b55d4d054cabd0d179bb733b504b9bfda9921c5135d77db48d9fb893fc6ffc654cc7c5812ab6ae68ec5ef8c4e6535dd0c8
 
 Package: cactus
-Version: 2.0.1-3
+Version: 2.0.1-4
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 1
-Depends: python, python-pip, huggingface, git, cmake, build-essential, binutils, pkg-config, libcurl, rust, python-numpy, python-pillow, python-torch, python-torchvision, python-scipy, python-tokenizers, termux-elf-cleaner
+Installed-Size: 4
+Depends: python, python-pip, huggingface, git, cmake, build-essential, binutils, pkg-config, libcurl, rust, maturin, python-numpy, python-pillow, python-torch, python-torchvision, python-scipy, python-tokenizers, termux-elf-cleaner
 Suggests: i-haklab
-Homepage: https://github.com/cactus-compute/cactus
+Homepage: https://github.com/cactus-compute/engine
 Description: Hybrid edge-cloud AI engine for mobile devices: on-device LLM/VLM/speech inference (Cactus Engine), quantization, kernels and CLI.
-Filename: dists/stable/extras/binary-all/cactus_2.0.1-3_all.deb
-Size: 5124
-MD5Sum: 30deeba1cc7d2f058a68aab01dcd96ba
-SHA1: e2bb6bcba9bf87840b9e07e395b8e7cb614741be
-SHA256: ca638c117cde80947d658759137ca8139be9dea9d3599bf82fc1f955ad06022e
-SHA512: bbd3869e2e3f19d23c242246e2055d7d2b2754b1f1bc4894836fe67db37fc589e435aa0f58290d614ecc3b6937ba2800b6bdf156f043a359921626f56c38993a
+Filename: dists/stable/extras/binary-all/cactus_2.0.1-4_all.deb
+Size: 7072
+MD5Sum: af5f013d18a2c49de02e6407ff9c13f5
+SHA1: 66ac8804c98b259c73edf4eae5596a4f7dc43d78
+SHA256: fe3d4194e7837c4dd19f63c23e2950aaea498cc234c319aaad900c1b5994236b
+SHA512: 54ce4e55631b4ec7d0a42bb372260805dc930dcc97fe668aa4cc296e60555171c6f214d4e4061b13042916e5fb4b50ef27942d154db222c4e77d959853f987d4
 
 Package: cewl
 Version: 6.2.1
@@ -783,20 +783,20 @@ SHA256: 8a870a858ac74973fd346c7364dddd43cee9e645262e7620274bdb515debf924
 SHA512: 24b99503de090576a8b532716bd7ff0f0f524c391fce8ce46c03c14535782b7709d7b741799cf51747d5cf9aea2aef7d6cd4cfe5112c32261ba1dcb090495dc4
 
 Package: huggingface
-Version: 1.27.0-1
+Version: 1.27.0-2
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 1
+Installed-Size: 3
 Depends: python, python-pip
 Suggests: i-haklab
 Homepage: https://github.com/huggingface/huggingface_hub
 Description: Client library for the Hugging Face Hub (huggingface_hub): download, publish and version AI models/datasets; provides the 'huggingface-cli' tool.
-Filename: dists/stable/extras/binary-all/huggingface_1.27.0-1_all.deb
-Size: 3000
-MD5Sum: 36a89ad8c5e661ad14aed62a14c3bd70
-SHA1: e046c821c5284ba8a5c44abcab47550e3de95d85
-SHA256: 8c0cd27ff02c3c34ef742b6bc1a20c04df715bbe9a50324ab7e49a68ae8cdb4a
-SHA512: 6244916a12fa9c6ecd0e16ae1bd04da69a1be27b2285ac015de341eeafd60fd2efe68dede7d519f0bdf9f1314e8945facd1a44c24b267941a29ab5c2a193b9b5
+Filename: dists/stable/extras/binary-all/huggingface_1.27.0-2_all.deb
+Size: 3788
+MD5Sum: 75210ab384c4290d066aad05903658ca
+SHA1: 63375e9b9ee80263e4524623b42b0ca124dd4f21
+SHA256: e0ca2e40b10b319821e18c99fe8e812168e8073d952de9b351fa073c526b5ad9
+SHA512: a1b680b3ffbea958b5c9cb731ec3c9fb8a205439347b99a2dee8122fb12df08b83bdc6de8c276454a068acfa971642266fb95d952d2940bc2b6549e280f3b6ba
 
 Package: hydra-gtk
 Version: 9.6

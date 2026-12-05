@@ -27,12 +27,16 @@ echo
 echo "======== HuggingFace Hub ========"
 echo
 
-msg "Installing huggingface_hub (pip, global, no-deps) ..."
+HF_VERSION="1.27.0"
+msg "Installing huggingface_hub ${HF_VERSION} (pip, global, no-deps) ..."
 # --no-deps: huggingface_hub 1.27.0 pulls hf-xet as a hard dep on aarch64, which has
 # no wheel for Termux -> pip tries to build it (Rust/maturin) and hangs. Its other
 # deps below are pure-python wheels and install cleanly.
-pip install --quiet --no-cache-dir --no-deps "httpcore>=1.0.9" huggingface_hub
-pip install --quiet --no-cache-dir click "filelock>=3.10" "fsspec>=2023.5" packaging pyyaml "tqdm>=4.42" "typing-extensions>=4.1"
+#
+# Pinned on purpose: 2.x swaps httpx for httpx2, and no Cactus engine release
+# supports it yet (engine v2.0.1..v2.2.2 require huggingface-hub>=1.5,<2.0).
+pip install --quiet --no-cache-dir --no-deps "huggingface_hub==${HF_VERSION}"
+pip install --quiet --no-cache-dir click "filelock>=3.10" "fsspec>=2023.5" packaging pyyaml "tqdm>=4.42" "typing-extensions>=4.1" "httpx>=0.23,<1" "httpcore>=1.0.9"
 if [[ -f "${PREFIX}/lib/bin/huggingface-cli" ]] && ! command -v huggingface-cli >/dev/null 2>&1; then
   ln -sf ../lib/bin/huggingface-cli "${INSTALL_BIN}/huggingface-cli"
 fi
