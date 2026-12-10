@@ -110,9 +110,56 @@ install_alpine() {
     configure_xfce_for_qemu
 }
 
+# Debian cloud images ship linux-image-cloud-amd64, which is built with
+# CONFIG_DRM unset. QEMU's virtio-gpu then has no kernel driver: the guest has
+# no /dev/dri, logind reports CanGraphical=no and lightdm stays active without
+# ever starting Xorg (the sdl window only shows the text console). Install the
+# generic kernel, which includes virtio_gpu, and make it the default entry.
+ensure_debian_drm_kernel() {
+    kver="$(uname -r)"
+    case "$kver" in
+        *-cloud-*) ;;
+        *) return 0 ;;
+    esac
+    kconfig="/boot/config-${kver}"
+    if [ -f "$kconfig" ] && grep -qE '^CONFIG_DRM=[ym]' "$kconfig"; then
+        return 0
+    fi
+    if [ -d "/lib/modules/${kver}/kernel/drivers/gpu/drm" ]; then
+        return 0
+    fi
+
+    echo "[+] ${kver} has no DRM support (cloud kernel)."
+    echo "    Installing linux-image-amd64; the initramfs rebuild can take several minutes."
+    $SUDO env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
+        apt-get install -y linux-image-amd64
+    $SUDO update-grub || true
+
+    kgeneric="$(ls /boot/vmlinuz-* 2>/dev/null | sed 's|.*/vmlinuz-||' |
+        grep -v -- '-cloud-' | sort -V | tail -1)"
+    if [ -z "$kgeneric" ]; then
+        echo "[!] No generic kernel found after installing linux-image-amd64." >&2
+        return 0
+    fi
+
+    ksubmenu="$(sed -n "s/^[[:space:]]*submenu '\([^']*\)'.*/\1/p" \
+        /boot/grub/grub.cfg 2>/dev/null | head -1)"
+    kentry="$(sed -n "s/^[[:space:]]*menuentry '\([^']*with Linux ${kgeneric}\)'.*/\1/p" \
+        /boot/grub/grub.cfg 2>/dev/null | head -1)"
+    if [ -n "$ksubmenu" ] && [ -n "$kentry" ] && [ -f /etc/default/grub ]; then
+        $SUDO sed -i "s|^GRUB_DEFAULT=.*|GRUB_DEFAULT=\"${ksubmenu}>${kentry}\"|" \
+            /etc/default/grub
+        $SUDO update-grub || true
+        echo "[+] GRUB will boot ${kgeneric} by default."
+    else
+        echo "[!] Generic kernel installed; select ${kgeneric} in the GRUB menu." >&2
+    fi
+}
+
 install_debian() {
     echo "[+] Installing Xorg + XFCE (apt)"
     $SUDO apt-get update
+    ensure_debian_drm_kernel
 
     # xfce4 lives in universe on Ubuntu. Enable it if the package is unknown.
     if ! apt-cache show xfce4 >/dev/null 2>&1; then

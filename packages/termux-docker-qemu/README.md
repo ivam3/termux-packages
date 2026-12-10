@@ -197,7 +197,20 @@ termux-docker-qemu <os> ssh 'sudo reboot'
 ```
 
 `x11-setup` detects `apk` or `apt`, installs Xorg, XFCE, LightDM and Mesa, and
-enables autologin. It is idempotent and only runs when you ask for it.
+enables autologin. On Debian cloud images it also replaces the DRM-less cloud
+kernel (see below). It is idempotent and only runs when you ask for it.
+
+On Debian cloud images the default kernel is `linux-image-cloud-amd64`, built
+with `CONFIG_DRM` unset. QEMU's `virtio-vga-gl` therefore has no kernel driver:
+the guest gets no `/dev/dri`, `logind` reports `CanGraphical=no` and LightDM
+stays active without ever starting Xorg, so `x11 sdl` only shows the text
+console. `x11-setup` detects this, installs `linux-image-amd64` and makes it the
+default GRUB entry. The reboot after `x11-setup` is required in that case, and
+the initramfs rebuild is slow under TCG. Check the result with:
+
+```bash
+termux-docker-qemu <os> ssh 'loginctl show-seat seat0 -p CanGraphical; ls -l /dev/dri/card0'
+```
 
 It also tunes `xfwm4` for QEMU's emulated VGA, which has no GPU and never
 delivers vblank events: compositing is off, `vblank_mode=off` is written to
