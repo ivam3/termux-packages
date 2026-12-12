@@ -93,12 +93,18 @@ data/data/com.termux/files/home/.config/fish/functions/codec.fish               
 data/data/com.termux/files/home/.config/fish/functions/fish_greeting.fish        i-haklab
 data/data/com.termux/files/home/.config/fish/functions/github.fish               i-haklab
 data/data/com.termux/files/home/.config/fish/functions/unset.fish                i-haklab
+data/data/com.termux/files/home/.config/thefuck/rules/ihaklab_apt_tool.py        i-haklab
+data/data/com.termux/files/home/.config/thefuck/rules/ihaklab_command.py         i-haklab
+data/data/com.termux/files/home/.config/thefuck/rules/ihaklab_show.py            i-haklab
+data/data/com.termux/files/home/.config/thefuck/rules/ihaklab_subcommand.py      i-haklab
+data/data/com.termux/files/home/.config/thefuck/rules/ihaklab_tool.py            i-haklab
 data/data/com.termux/files/home/.local/bin/LOCALHOST                             i-haklab
 data/data/com.termux/files/home/.local/bin/adminfiles                            i-haklab
 data/data/com.termux/files/home/.local/bin/ai                                    i-haklab
 data/data/com.termux/files/home/.local/bin/apt                                   i-haklab
 data/data/com.termux/files/home/.local/bin/cam-float                             i-haklab
 data/data/com.termux/files/home/.local/bin/cam-usb                               i-haklab
+data/data/com.termux/files/home/.local/bin/fuck                                  i-haklab
 data/data/com.termux/files/home/.local/bin/gitbrowsering                         i-haklab
 data/data/com.termux/files/home/.local/bin/i-Haklab                              i-haklab
 data/data/com.termux/files/home/.local/bin/lock                                  i-haklab
@@ -334,6 +340,7 @@ data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/termux-docker-q
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/termux-docker-qemu.md i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/termux-oracle-skill.md i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/testsprite.md   i-haklab
+data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/thefuck.md      i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/tigervnc.md     i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/tmux.md         i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/tor.md          i-haklab

@@ -815,20 +815,20 @@ SHA256: 7314363d3c2ea23da381084bc93d3036961f143a20917f3e61e5ab8fe9c374f6
 SHA512: b6fd9867e1d15bd89b2276105215ffc2079ed00a2c00f7e99f8bf70bc99e6be3a000d2f1936eee7258ab9ae456d8a921aea1267850a0a61cdbb73e278379fb9c
 
 Package: i-haklab
-Version: 3.13.37
+Version: 3.13.38
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 26179
+Installed-Size: 26214
 Depends: x11-repo, termux-api, termux-elf-cleaner, termux-tools, termux-gui-package, tur-repo, util-linux, lsd, apr, which, apr-util, autoconf, axel, bat, bc, binutils, fontconfig-utils, bison, clang, coreutils, curl, debianutils, dnsutils, dos2unix, duf, execline, fd, file, findutils, fish, fzf, gawk, git, glibc-repo, glow, golang, gpgme, irssi, jq, libassuan, libcaca, libffi, libgcrypt, libgmp, libgpg-error, libgrpc, libiconv, libmpc, libmpc-static, libmpfr, libmpfr-static, libpcap, libsodium, libsodium-static, libsqlite, libtool, libxml2, libxml2-utils, gnupg, make, mandoc, megatools, mlocate, ncurses, ncurses-utils, neofetch, ninja, nodejs-lts, ollama, openssh, openssl, openssl-tool, php, php-apache, pkg-config, procps, pv, python, python-pip, readline, ripgrep, rust, sqlite, strace, tar, tor, torsocks, translate-shell, ttyd, unzip, wget, yazi, zip, zlib
 Suggests: openjdk-17, perl, ruby
 Homepage: https://github.com/ivam3/i-Haklab
 Description: Hacking lab containing an extensive suite of open source tools ported to Termux focused on programming, develop, pentesting, scan/find/explotation/post-explotation of vulnerabilities
-Filename: dists/stable/extras/binary-all/i-haklab_3.13.37_all.deb
-Size: 3760280
-MD5Sum: 3ce18f11a0fbca737c933d84fd3a8066
-SHA1: e0907d1a1ac740d9d92e8bba24affe802dbdaa9f
-SHA256: d93fd241a295970b70ab5b496af165d643aacf8f65cb62513740fd0d8d2700ab
-SHA512: 6ef37735083bd834a3ac6f9e3de60970e3d13fc51237bf6881d7b58a13756a3dd68e6085b0203a0f62f15a2635817dbac5a64d50491efe81eb315b74bec82318
+Filename: dists/stable/extras/binary-all/i-haklab_3.13.38_all.deb
+Size: 3768872
+MD5Sum: cb15f7630e8ca1264a9303efa510cdf2
+SHA1: f4da804ad7c2fa29ca561fa1a7eedd5f23632afb
+SHA256: 359776c8510badbb1a199a33284dfef9d387b80c7b34c0076a0163adb3c3373a
+SHA512: cc68e7d3ff16c2345bd186ebc7eb3d30b4bbd8facd494db433b58fd0c053c283d6a6ad8f798f8c7293386a2e7147b87f37462feedceef0527e135c819fc7bae0
 
 Package: infoga
 Version: 1.0
@@ -1421,7 +1421,7 @@ SHA256: 765c495e1cd9f772ad3b053a986ebd122ceaa3bc7a04123554c1da4e65afbabd
 SHA512: 264f81db9dfb5c14f56a7c429b68ae29cc6fa3480592d1861042e29a97e04e01f769f422f23bd158f21b34f3d699bcc22f818a5ddc1af8f96d03df13914eee94
 
 Package: termux-oracle-skill
-Version: 0.5.1
+Version: 0.5.2
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 29
@@ -1429,12 +1429,12 @@ Depends: git, tar, curl, wget, termux-api, termux-tools, termux-services, termux
 Suggests: i-haklab, antigravity-cli, opencode, claude-code, codebuff, freebuff, openclaw, mimocode, mistral-vibe, zcode
 Homepage: https://github.com/ivam3/termux-oracle
 Description: A termux skill for AI coding agents with all context about termux, i-Haklab and Ivam3 termux-packages.
-Filename: dists/stable/extras/binary-all/termux-oracle-skill_0.5.1_all.deb
-Size: 13136
-MD5Sum: 70a7b1c4fbb5c46f689405d21884b9e2
-SHA1: ce9d32adc96b544d5efbff99e6bf946668e35c7b
-SHA256: bc7f12d7b2e3d6506f8ae106f22288147c4c705d361aaa33cd04a3ccd838381d
-SHA512: 4634fa8b93e9cb7a697a4116db40b17032be7a0b32504455f6c0d4b54b1e228375360cb52e0aace96dd00a68f7ce3ff3975eb8c2e7f1b944c9b755535818bc1e
+Filename: dists/stable/extras/binary-all/termux-oracle-skill_0.5.2_all.deb
+Size: 13140
+MD5Sum: 2431f98acfab0b4357b5dfaad3aa4316
+SHA1: 6efb40f88cc14cf8eb08bcc7c1fee194ca44b1f3
+SHA256: 93b29594ac950b2a0efe670a35a9f242ef557a909acccd9081ea2a738c208278
+SHA512: 12352d98ccb66012174f14b3cb13631230c7b60ab5dd2b44afcc4aac428c16345ecaa5b48942ea3989f44ec2f4896ea7da17e33c19f63a42032adfa587121946
 
 Package: unshc
 Version: 0.1
