@@ -157,37 +157,22 @@ SHA1: 741c48f5dffc6fb0282e6a16d8a036ce35dc6e92
 SHA256: 201b0948a43b8a05773ae0bf0cfaef022ed3129787235ba4dd67f4de705dd0c1
 SHA512: 671555b5ecfff974a53c9e3189c7fc001b43d12f402f3da1c449c819dddff5de5c99c9efda4d0512a10b4f55491d222507c2ad7052d92c84876d0f1f11f3a376
 
-Package: opencode-v2
-Version: 2.4.5-1
-Architecture: aarch64
-Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 3
-Depends: glibc, clang, patchelf, curl, tar
-Suggests: i-haklab
-Homepage: https://github.com/anomalyco/opencode
-Description: OpenCode v2 AI coding agent. Native glibc build for Termux, coexists with opencode v1.
-Filename: dists/stable/extras/binary-aarch64/opencode-v2_2.4.5-1_aarch64.deb
-Size: 4016
-MD5Sum: af2fe09a1c875a209fb85b6c10756405
-SHA1: 5be596aee234913fdce614448e19dffd7fcafbd5
-SHA256: 83db627bcdf28783ea6a113d25e1680bf3bf3063f5db3d5d31fbc3c53d23c343
-SHA512: 8df0da49fd3d7150c40d8fee64128f9afbecffa06c5d9526c2f5d6d5032a131cb1dd5e166578186b2e35c8af2431dc60911c0f516f7b0226756063d4035ff689
-
 Package: opencode
-Version: 2.4.5-1
+Version: 2.5.1-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 3
-Depends: glibc, clang, python, jq, curl, tar
+Installed-Size: 4
+Depends: glibc, clang, python, jq, curl, tar, patchelf
 Suggests: i-haklab
+Provides: opencode-v2
 Homepage: https://github.com/opencode-ai/opencode
-Description: A powerful AI coding agent. Built for the terminal (Native glibc version for Termux).
-Filename: dists/stable/extras/binary-aarch64/opencode_2.4.5-1_aarch64.deb
-Size: 3760
-MD5Sum: 05efa74b8ccab2c55849320be652e650
-SHA1: e55d56de1a92585cf3002aada5c2506bf7a4c09d
-SHA256: 9b8ee0e0790be09ac5d56354d179842376f256fed77c63c9794fc6b21d780415
-SHA512: 8cfc15a80a45c492ff5f78e271609a85f88e734abf9a0f093c0999f673ee0ed64ec4ce3ab027557b6a4648766e3ca0096e03e7863ae3a979036c9e582a506d66
+Description: A powerful AI coding agent. Built for the terminal (Native glibc version for Termux). Replaces opencode-v2: same application, one package.
+Filename: dists/stable/extras/binary-aarch64/opencode_2.5.1-1_aarch64.deb
+Size: 6036
+MD5Sum: ec47c99788139a0e71605845036fa843
+SHA1: 62e3fcbf6d0689da7bd2590a24a3313a9d563e0b
+SHA256: 0f822e07f6cf71b526e3fc0f66f95e53b0fdce53626632066555d9f6b933e1d4
+SHA512: 093d76e46f4808f7248dbc883a6dc55963e31c0fa379b976068d63e99c135cac9c680f2c29a6cefc774645d90d370dffa8b216e39d33a67f89e673195feea98a
 
 Package: openjdk-21-x
 Architecture: aarch64

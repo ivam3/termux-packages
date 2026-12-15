@@ -145,8 +145,6 @@ data/data/com.termux/files/usr/bin/oa                                           
 data/data/com.termux/files/usr/bin/oaupdate                                      openclaw
 data/data/com.termux/files/usr/bin/openclaw_installer                            openclaw
 data/data/com.termux/files/usr/bin/systemctl                                     openclaw
-data/data/com.termux/files/usr/share/opencode-v2/env.example                     opencode-v2
-data/data/com.termux/files/usr/share/opencode-v2/opencode_helper.c               opencode-v2
 data/data/com.termux/files/home/.opencode/.env                                   opencode
 data/data/com.termux/files/usr/share/opencode/opencode_helper.c                  opencode
 data/data/com.termux/files/usr/opt/openjdk-21.0.1/include/jawt.h                 openjdk-21-x

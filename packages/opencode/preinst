@@ -9,11 +9,11 @@ then
   exit 1
 else
   echo "Preparing enviroment ..."
-  if [[ -d ${HOME}/.local/share/opencode ]]
-  then
-    rm -rf ${HOME}/.local/share/opencode
-  else
-    mkdir -p ${HOME}/.local/share 2>/dev/null
-  fi
+  # Keep sessions, configuration and state: only drop the previous binary and
+  # the staging leftovers. Deleting the whole tree wiped the user's history on
+  # every upgrade.
+  mkdir -p "${HOME}/.local/share/opencode" 2>/dev/null
+  rm -f "${HOME}/.local/share/opencode/opencode.real"
+  rm -rf "${HOME}/.local/share/opencode/opencode-staging"
 fi
 ####::: REPORT ISSUES AT https://t.me/Ivam3_Bot :::####

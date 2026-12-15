@@ -3,7 +3,9 @@
 set -Eeuo pipefail
 
 # Configuration
-VERSION=$(curl -sI "https://github.com/anomalyco/opencode/releases/latest" | grep -i location | sed -E 's|.*/tag/([^[:space:]]+).*|\1|')
+# Pinned upstream release: reproducible installs, no surprise breakage from
+# "latest". Bump this tag when a new release is packaged.
+VERSION="v2.5.1"
 TARFILE="opencode-linux-arm64.tar.gz"
 DOWNLOAD_URL="https://github.com/anomalyco/opencode/releases/download/${VERSION}/${TARFILE}"
 INSTALL_BIN_DIR="${PREFIX}/bin"
@@ -33,6 +35,86 @@ trap cleanup EXIT
 mkdir -p "$STAGING_DIR" "$SHARE_DIR" "$INSTALL_BIN_DIR"
 mkdir -p "${HOME}/.opencode"
 
+# --- migration-from-v2: begin ---
+# opcode v1 and opencode-v2 are the same application. When the former
+# opencode-v2 package is gone, import its isolated data so the user keeps
+# settings, plugins, credentials and sessions. While opencode-v2 is still
+# installed its tree is left untouched.
+migrate_from_v2() {
+    local legacy="${HOME}/.opencode-v2"
+    [[ -d "$legacy" ]] || return 0
+
+    if dpkg -s opencode-v2 >/dev/null 2>&1; then
+        info "opencode-v2 package detected: keeping its isolated data as is."
+        return 0
+    fi
+
+    info "Migrating data from ${legacy} ..."
+    local cfg="${HOME}/.config/opencode"
+    local data="${HOME}/.local/share/opencode"
+    local state="${HOME}/.local/state/opencode"
+    mkdir -p "$cfg" "$data" "$state"
+
+    local f
+    for f in AGENTS.md opencode.json cli.json; do
+        if [[ -f "$legacy/config/opencode/$f" && ! -e "$cfg/$f" ]]; then
+            cp -f "$legacy/config/opencode/$f" "$cfg/$f"
+        fi
+    done
+    local d
+    for d in plugins cli-plugins; do
+        if [[ -d "$legacy/config/opencode/$d" && ! -e "$cfg/$d" ]]; then
+            cp -a "$legacy/config/opencode/$d" "$cfg/$d"
+        fi
+    done
+
+    # Session database: sqlite online backup, only when this install has no
+    # sessions yet (never overwrite existing history).
+    python3 - "$legacy/data/opencode/opencode.db" "$data/opencode.db" <<'PY' || true
+import os, sqlite3, sys
+src, dst = sys.argv[1], sys.argv[2]
+if not os.path.exists(src):
+    print("  [.] no opencode-v2 database found")
+    raise SystemExit(0)
+con = sqlite3.connect("file:%s?mode=ro" % src, uri=True, timeout=10)
+try:
+    legacy = con.execute("select count(*) from session_v2").fetchone()[0]
+except sqlite3.Error:
+    legacy = 0
+if legacy == 0:
+    print("  [.] opencode-v2 database has no sessions")
+    con.close()
+    raise SystemExit(0)
+if os.path.exists(dst):
+    cur = sqlite3.connect(dst)
+    try:
+        current = cur.execute("select count(*) from session_v2").fetchone()[0]
+    except sqlite3.Error:
+        current = 0
+    cur.close()
+    if current > 0:
+        print("  [.] local database already has sessions, not overwriting")
+        con.close()
+        raise SystemExit(0)
+out = sqlite3.connect(dst)
+con.backup(out)
+out.commit()
+out.close()
+con.close()
+print("  [+] imported %d session(s) from opencode-v2" % legacy)
+PY
+
+    local s
+    for s in "$legacy"/state/opencode/*; do
+        [[ -e "$s" ]] || continue
+        [[ -e "$state/$(basename "$s")" ]] || cp -f "$s" "$state/$(basename "$s")"
+    done
+
+    ok "Data migrated. The old ${legacy} tree was left untouched."
+}
+migrate_from_v2
+# --- migration-from-v2: end ---
+
 # 1. Download and Extract Binary
 info "Downloading opencode ${VERSION} (glibc)..."
 if curl -fsSL -o "$STAGING_DIR/opencode.tar.gz" "$DOWNLOAD_URL"; then
@@ -49,6 +131,28 @@ if curl -fsSL -o "$STAGING_DIR/opencode.tar.gz" "$DOWNLOAD_URL"; then
     fi
 else
     err "Failed to download opencode."
+    exit 1
+fi
+
+# 1b. Point the binary at the Termux glibc loader. The bootstrapper execs the
+# real binary directly, so the kernel resolves the interpreter and
+# /proc/self/exe stays on opencode.real. Without this patch Bun's self
+# re-exec for the background server dies with exit code 127:
+#   serve: error while loading shared libraries: serve: cannot open shared object file
+if ! command -v patchelf >/dev/null 2>&1; then
+    err "patchelf not found. Run 'pkg install patchelf' and retry."
+    exit 1
+fi
+
+info "Patching ELF interpreter..."
+# Only the interpreter: adding an rpath makes patchelf rewrite the Bun
+# executable in a way that corrupts it (SIGSEGV). The Termux glibc loader
+# already resolves its libraries from ${PREFIX}/glibc/lib.
+if patchelf --set-interpreter "${PREFIX}/glibc/lib/ld-linux-aarch64.so.1" \
+            "$SHARE_DIR/opencode.real"; then
+    ok "Interpreter: $(patchelf --print-interpreter "$SHARE_DIR/opencode.real")"
+else
+    err "patchelf failed."
     exit 1
 fi
 
@@ -72,13 +176,40 @@ else
     exit 1
 fi
 
-# 3. Verification
-if [[ -x "$INSTALL_BIN_DIR/opencode" ]]; then 
-    ok "opencode installation finished." 
+# 3. Compatibility with the former opencode-v2 package
+if dpkg -s opencode-v2 >/dev/null 2>&1; then
+    # Both packages default to 127.0.0.1:49374. Give v1 its own managed
+    # service port so `opencode service start|stop` never touches v2's
+    # background server — but never override a port the user already chose.
+    current_port=$("$INSTALL_BIN_DIR/opencode" service get 2>/dev/null \
+        | grep -o '"port"[^,}]*' | grep -o '[0-9][0-9]*' | head -n1 || true)
+    if [[ -z "${current_port}" ]]; then
+        info "opencode-v2 detected: assigning a separate service port to v1..."
+        if "$INSTALL_BIN_DIR/opencode" service set port 49375 >/dev/null 2>&1; then
+            ok "Managed service port for v1: 49375"
+        else
+            err "Could not set the v1 service port (non-fatal)."
+        fi
+    else
+        info "Managed service port kept as configured: ${current_port}"
+    fi
+else
+    # Single-package setup: keep the old command name working for scripts,
+    # aliases and muscle memory.
+    if [[ ! -e "$INSTALL_BIN_DIR/opencode-v2" ]]; then
+        if ln -s "$INSTALL_BIN_DIR/opencode" "$INSTALL_BIN_DIR/opencode-v2"; then
+            ok "Compatibility symlink: opencode-v2 -> opencode"
+        fi
+    fi
+fi
+
+# 4. Verification (non-fatal: the TUI needs a terminal, --version does not)
+info "Verifying installation..."
+if timeout 30 "$INSTALL_BIN_DIR/opencode" --version 2>/dev/null; then
+    ok "opencode installation finished."
     msg "Run 'opencode' to execute it."
 else
-    err "Installation failed."
-    exit 1
+    err "Verification failed, but the package is installed. Run 'opencode --version'."
 fi
 
 # ==============================

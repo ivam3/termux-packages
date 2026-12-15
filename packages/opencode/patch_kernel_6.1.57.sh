@@ -9,8 +9,10 @@ REAL_BIN="/data/data/com.termux/files/home/.local/share/opencode/opencode.real"
 GLIBC_LIB="/data/data/com.termux/files/usr/glibc/lib" 
 
 # Parchear el binario real con patchelf (Esto resuelve el crash 0x18 de Bun):
-patchelf --set-interpreter "${GLIBC_LIB}/ld-linux-aarch64.so.1" "$REAL_BIN" 
-patchelf --set-rpath "$GLIBC_LIB" "$REAL_BIN"
+# Solo el intérprete: el loader de glibc de Termux ya resuelve sus librerías
+# desde ${PREFIX}/glibc/lib, y anadir un rpath hace que patchelf reescriba el
+# ejecutable de Bun de forma que lo corrompe (SIGSEGV).
+patchelf --set-interpreter "${GLIBC_LIB}/ld-linux-aarch64.so.1" "$REAL_BIN"
 
 
 # Este script genera un archivo Python que realiza el parche de opcodes 

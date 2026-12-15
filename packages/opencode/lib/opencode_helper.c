@@ -1,57 +1,68 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
-#include <libgen.h>
-#include <limits.h>
 #include <stdio.h>
 
-int main(int argc, char** argv) {
+/*
+ * Native bootstrapper for opencode v1 on Termux (Android/Bionic).
+ *
+ * The real binary (opencode.real) is a glibc/Bun executable whose ELF
+ * interpreter is patched to the Termux glibc loader by the postinst script.
+ * It MUST be exec'd directly:
+ *
+ *   execv(real_bin, argv)
+ *
+ * Running the loader explicitly ([loader, --library-path, ..., real_bin])
+ * leaves /proc/self/exe pointing at the loader, so when Bun re-execs itself
+ * to start the background server it ends up invoking the loader with the
+ * program name "serve" and dies with:
+ *
+ *   serve: error while loading shared libraries: serve: cannot open shared object file
+ *
+ * (the famous "Server process exited with code 127").
+ */
+
+// True when the variable points at opencode v2's isolated XDG tree.
+static int points_to_v2(const char *key) {
+    const char *value = getenv(key);
+    return value != NULL && strstr(value, ".opencode-v2") != NULL;
+}
+
+int main(int argc, char **argv) {
     // 1. Clear conflicting Android Bionic preloads and search paths
     unsetenv("LD_PRELOAD");
     unsetenv("LD_LIBRARY_PATH");
 
-    // 2. Set dynamic Go resolver and SSL configurations for Termux environment
+    // 2. Go resolver and CA bundle for the Termux environment
     setenv("GODEBUG", "netdns=cgo", 1);
     setenv("SSL_CERT_FILE", "/data/data/com.termux/files/usr/etc/tls/cert.pem", 1);
 
-    // 3. Resolve current executable directory
-    char exec_path[PATH_MAX];
-    ssize_t len = readlink("/proc/self/exe", exec_path, sizeof(exec_path) - 1);
-    if (len == -1) {
-        return 1;
-    }
-    exec_path[len] = '\0';
-    char* dir = dirname(exec_path);
+    // 2b. No self-update: an upstream update replaces opencode.real without
+    // the patched ELF interpreter, which brings back the "serve: cannot open
+    // shared object file" (exit 127) failure. Updates come from the .deb.
+    setenv("OPENCODE_DISABLE_AUTOUPDATE", "1", 1);
 
-    // 4. Construct paths for the glibc loader and the real binary
-    // In our deb structure, opencode.real is in /usr/share/opencode/
-    // This bootstrapper is usually in /usr/bin/
-    char* loader = "/data/data/com.termux/files/usr/glibc/lib/ld-linux-aarch64.so.1";
+    // 3. If the shell exports the isolated XDG dirs used by opencode v2,
+    // drop them: otherwise v1 shares state, logs and the service registry
+    // with v2 and `opencode service ...` can stop or hijack v2's server.
+    const char *xdg[] = {
+        "XDG_DATA_HOME",
+        "XDG_CONFIG_HOME",
+        "XDG_CACHE_HOME",
+        "XDG_STATE_HOME",
+    };
+    for (unsigned int i = 0; i < sizeof(xdg) / sizeof(xdg[0]); i++) {
+        if (points_to_v2(xdg[i])) {
+            unsetenv(xdg[i]);
+        }
+    }
+
+    // 4. Exec the real binary directly (its interpreter is already patched)
     char real_bin[] = "/data/data/com.termux/files/home/.local/share/opencode/opencode.real";
-    char lib_path[] = "/data/data/com.termux/files/usr/glibc/lib";
 
-    // 5. Construct argument array for execv
-    // Format: [loader, --library-path, lib_path, real_bin, ...original_args]
-    char** new_argv = malloc((argc + 4) * sizeof(char*));
-    if (!new_argv) {
-        return 1;
-    }
-
-    new_argv[0] = loader;
-    new_argv[1] = "--library-path";
-    new_argv[2] = lib_path;
-    new_argv[3] = real_bin;
-
-    for (int i = 1; i < argc; i++) {
-        new_argv[i + 3] = argv[i];
-    }
-    new_argv[argc + 3] = NULL;
-
-    // 6. Execute the glibc loader to run the real binary
-    execv(loader, new_argv);
+    execv(real_bin, argv);
 
     // If execv returns, an error occurred
     perror("execv");
-    free(new_argv);
     return 1;
 }

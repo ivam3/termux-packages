@@ -16,9 +16,9 @@ export claudecode=$(curl -sI "https://github.com/anthropics/claude-code/releases
 
 export opencode=$(curl -sI "https://github.com/anomalyco/opencode/releases/latest" | grep -i location | sed -E 's|.*/tag/([^[:space:]]+).*|\1|'|awk -F "v" '{print $NF}')
 
-# opencode-v2 is published on npm, not as a GitHub release. The package
-# postinst downloads @opencode/cli-linux-arm64, so that is the source of truth.
-export opencode2=$(curl -fsSL --max-time 30 "https://registry.npmjs.org/@opencode/cli-linux-arm64/latest" | jq -r '.version // empty')
+# opencode-v2 is no longer distributed as its own package: the "opencode"
+# package ships the same application (upstream v2.x) and provides
+# opencode-v2, so there is nothing to track here.
 
 # Mistral Vibe 3.x only publishes the ACP server, not the interactive CLI.
 # Pick the newest stable release that ships both standalone CLI archives so the
@@ -52,7 +52,6 @@ declare -A AGENT_MAP=(
   [mimocode]="mimocode"
   [mistral]="mistral-vibe"
   [opencode]="opencode"
-  [opencode2]="opencode-v2"
   [openclaw]="openclaw"
   [playwright]="playwright-proot"
 )
@@ -89,10 +88,10 @@ for var in "${!AGENT_MAP[@]}"; do
         "$SCRIPT_DIR/$pkg_dir/postinst"
     fi
 
-    # opencode-v2 pins the npm tarball version in the postinst download URL
-    # (VERSION="x.y.z"); keep it in sync with the manifest.
-    if [ "$pkg_dir" = "opencode-v2" ]; then
-      sed -i "s|^VERSION=\"[^\"]*\"|VERSION=\"${github_ver}\"|" \
+    # opencode pins the GitHub release tag in its postinst download URL
+    # (VERSION="vX.Y.Z"); keep it in sync with the manifest.
+    if [ "$pkg_dir" = "opencode" ]; then
+      sed -i "s|^VERSION=\"[^\"]*\"|VERSION=\"v${github_ver}\"|" \
         "$SCRIPT_DIR/$pkg_dir/postinst"
     fi
 

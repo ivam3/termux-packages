@@ -1,6 +1,6 @@
 {
   "name": "opencode",
-  "version": "2.4.5-1",
+  "version": "2.5.1-1",
   "arch": "aarch64",
   "homepage": "https://github.com/opencode-ai/opencode",
   "maintainer": "Ivam3 <https://t.me/Ivam3_Bot>",
@@ -10,14 +10,18 @@
     "python",
     "jq",
     "curl",
-    "tar"
+    "tar",
+    "patchelf"
   ],
   "suggests": [
     "i-haklab"
   ],
-  "description": "A powerful AI coding agent. Built for the terminal (Native glibc version for Termux).",
+  "description": "A powerful AI coding agent. Built for the terminal (Native glibc version for Termux). Replaces opencode-v2: same application, one package.",
   "files": {
     "lib/opencode_helper.c": "/data/data/com.termux/files/usr/share/opencode/opencode_helper.c",
     ".env": "/data/data/com.termux/files/home/.opencode/.env"
-  }
+  },
+  "provides": [
+    "opencode-v2"
+  ]
 }
