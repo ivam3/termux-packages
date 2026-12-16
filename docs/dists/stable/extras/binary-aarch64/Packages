@@ -207,19 +207,19 @@ SHA256: 67d735a99f8cbcc7ba033e42c6944b2f212076f37a2c2afb81dd20cc85db4b56
 SHA512: 5fbfc2b5aaf50e13102e7ebba2ee1534d7cbfac2dd9e65925a51539ccb259622ff5eb18eeea51fbe84e396911a21b1b20a226a369b4637ccb016c46761d3eee8
 
 Package: playwright-proot
-Version: 1.65.2-1
+Version: 1.66.0-3
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 5
+Installed-Size: 11
 Depends: proroot, curl, tar
 Homepage: https://playwright.dev
 Description: Playwright CLI for Termux via proroot (Ubuntu 24.04). Enables browser automation (snapshot, screenshot, click, fill) for testing PWAs and web apps on Android.
-Filename: dists/stable/extras/binary-aarch64/playwright-proot_1.65.2-1_aarch64.deb
-Size: 4260
-MD5Sum: 8939ce341b6326f534b5f35219f448f0
-SHA1: c524ff9db23dba8f734cd1745d6eb03f6634f840
-SHA256: 62db28bb7023d94549e77fbabdd2bfad180519cc2ac0bb09b4ad615739686f3b
-SHA512: 2b27097c4652f3ecb49c15b6f7ce51f3645b9bfe3b432104968ff396879d82c5057648602ece58cbe9752c21be32ec06ff4d0bbc59edc1b96c0195759b3242ce
+Filename: dists/stable/extras/binary-aarch64/playwright-proot_1.66.0-3_aarch64.deb
+Size: 6272
+MD5Sum: b0623d50a5908abb45cfbcbf5a13acdb
+SHA1: 087cf9e8d5967ea193060c447750603c1bd1776e
+SHA256: 6b0bb17f699152b433e3e4a2dc4d968207e6e7184e6b46cdb1dc3f7d4daf5922
+SHA512: d9eb94baefccdab8d9c40a8eb90eb5afb6505140086009ba400da27c09a244884019f4a7a91cdb541ce8a840123f7218c0f48747e955d43b12f2621de7879584
 
 Package: proroot
 Version: 1.2.8-2

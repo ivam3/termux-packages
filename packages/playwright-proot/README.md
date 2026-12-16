@@ -24,6 +24,7 @@ proroot, curl, tar
 ## Usage
 
 ```bash
+playwright-proot setup              Install/repair Node.js, playwright-cli and Chromium
 playwright-proot run <commands>     Run commands in a single session
 playwright-proot open [url]         Interactive session (headless Chromium on :9222)
 playwright-proot close              Stop Chromium
@@ -46,7 +47,7 @@ Runs in headless mode (no X11/Wayland required).
 | Field | Value |
 |---|---|
 | Package | `playwright-proot` |
-| Version | `1.65.0-1` |
+| Version | `1.66.0-2` |
 | Architecture | `aarch64` |
 | Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
 | Source | [https://playwright.dev](https://playwright.dev) |
@@ -54,10 +55,17 @@ Runs in headless mode (no X11/Wayland required).
 
 ## Troubleshooting
 
+If the post-install setup failed (network, DNS or mirror issues), the package
+stays installed and apt is not blocked. Re-run the setup at any time:
+
 ```bash
-pkg update
-pkg install playwright-proot
+playwright-proot setup
 ```
+
+The setup repairs the broken `/etc/resolv.conf` symlink inside the proroot
+rootfs (Ubuntu cloud images point it to `/run/systemd/resolve/stub-resolv.conf`,
+which does not exist without systemd-resolved), and retries `apt-get` and the
+Chromium download a few times before giving up.
 
 Verify that the command is available with `command -v playwright-proot`. If the package was recently installed, open a new shell so the updated `PATH` is loaded.
 

@@ -3,16 +3,16 @@ Hash: SHA256
 
 Codename: termux
 Version: 1
-Architectures: all arm aarch64 i686 x86_64
+Architectures: all aarch64 arm i686 x86_64
 Description: stable repository
 Suite: stable
-Date: Tue, 15 Dec 2026 19:57:20 UTC
+Date: Wed, 16 Dec 2026 16:14:26 UTC
 Components: extras lfs
 MD5Sum:
  a94abbf1612aa1618f4d986269b6081c 73978 extras/binary-all/Packages
  b6fec1bfec31e2afe31b6cb42f3fe40b 25944 extras/binary-all/Packages.xz
- f6b66d7576b920347d92f44984d62507 12113 extras/binary-aarch64/Packages
- 7889006e414233cafce26743faf79f1c 4720 extras/binary-aarch64/Packages.xz
+ 11a51fd99373a0264ce47ec5fff3e5bf 12114 extras/binary-aarch64/Packages
+ b6e45714d07fd95850bedb6a474caeac 4720 extras/binary-aarch64/Packages.xz
  9bf648ba93f94377a97bd7b8109c57e0 648 extras/binary-arm/Packages
  26f2c140ad1b9ae7c28dc845a20035fb 552 extras/binary-arm/Packages.xz
  26a8ea77089c652ca565ac530fb0b86d 651 extras/binary-i686/Packages
@@ -36,8 +36,8 @@ MD5Sum:
 SHA1:
  7969b78526c46fa924c7979d1ad836afa51ebf9c 73978 extras/binary-all/Packages
  75db0c7bcaa0b8fd8a2573be5770b258e98e15eb 25944 extras/binary-all/Packages.xz
- b0c6b8688b1a25b4f61b18632faa3ce8b0eed1d3 12113 extras/binary-aarch64/Packages
- f3a73f860fe0b6d9176f37ab81bd04ce71ad4e1d 4720 extras/binary-aarch64/Packages.xz
+ b031157ba8792a1b410d17f31f09f1e7844699de 12114 extras/binary-aarch64/Packages
+ 8db608111f0075b7afd9e32c571f856c1ba8533b 4720 extras/binary-aarch64/Packages.xz
  e258741cebff9fb452aadcf88e561f2d2f040ae1 648 extras/binary-arm/Packages
  15a94ca5a7beba00c1fe555c3e126dfce56d0367 552 extras/binary-arm/Packages.xz
  c9d387cbb504727b14b7f4b03dd58bd06ef2c911 651 extras/binary-i686/Packages
@@ -61,8 +61,8 @@ SHA1:
 SHA256:
  aba167b2a4155781c1dc19e2339780ea26dadadd03700bb94e5454b12f912a68 73978 extras/binary-all/Packages
  acf7f202c8076fb5924e23943bf41cea3aeb9760281b4a998306a1019f52c762 25944 extras/binary-all/Packages.xz
- 8248cc7e94acdcd7e47ae09a2e549561ac789a5ccb0b48e6ea8e22b89aaaee1c 12113 extras/binary-aarch64/Packages
- 6762ab93f5a0756952941b19525565f481073f7efbf4ebae71f9c1e0ffc0055b 4720 extras/binary-aarch64/Packages.xz
+ 998684021f60d3605f023581094d0eb8c28529f399659be7de3d4c113515faba 12114 extras/binary-aarch64/Packages
+ bb9bd4f6acdf554a00bc3f6bbfd6b0d0b2e915cba2c04ce7cbc9c6be9c98de48 4720 extras/binary-aarch64/Packages.xz
  12072025524bff02bcc94b8f0e24b76c0ce525d00c4457f8c4e31bd5a8a01fcb 648 extras/binary-arm/Packages
  79503611c51239ebd2f11722022fc5f1f97735af664de3fd81d766155207b242 552 extras/binary-arm/Packages.xz
  365f9ef071995439fe8ada16343142a020f5a191be5fb9c0e1a66e40b96a5796 651 extras/binary-i686/Packages
@@ -86,8 +86,8 @@ SHA256:
 SHA512:
  aed37ab3608d6f9ef99931c2ac226557f003a46fafd038064736fe7ecdd2998915a9d075b155178e8656984b2fd2a4ebf137e5c2c68142bdae6a6728cf8c5c8e 73978 extras/binary-all/Packages
  2f8c74804cdfdfa96b499a833007ec3722aa1a86dab4f4961129370337403d119f008bc8548755c7ff2ae7fb8ecf827e824dafa18f1695ed9a9bbf75c02f3136 25944 extras/binary-all/Packages.xz
- 801aa2697c75ff5447c3245f3d3bd09b02377c3f0840a22d6d66e3a20e60e8b3e8837f1019a0c1a96220e8565510d39188244a0c7fd4835687569a3965dabca1 12113 extras/binary-aarch64/Packages
- e954821f9cf9a368f4b421e1146c8774bf6150df63070e00cda1e1383faa75465472f76a8d756aa461210968d16d7166e5f6e53aafbae92efa69a288ca88d893 4720 extras/binary-aarch64/Packages.xz
+ 079accef7ede84b4ea7821352daa22e20602eddcba062439650500e6e80fc6c35fa45b395da84fc27013fb77d70d295c9b224fdbe7c4b375404558a9c3bcf767 12114 extras/binary-aarch64/Packages
+ 4f838aefaa67b46d5bc3dad288232021c2f08f608f118a79bb13593e48e1a09b195f41056fc9f0097fee49afd6366a181181c80811c633accea71974f3e877e7 4720 extras/binary-aarch64/Packages.xz
  189799a59b800688623a42bf35d956406b819dc52863075da5b39ad9019b90148ab475a7e95949d8fe314ea16b0b465ce1448fca060357b3c82716402c2938df 648 extras/binary-arm/Packages
  89cc9132dca2569858b4620611bbb816416a78a9aaf026b59729dc8fda7b951f6e028f7082ad8faa910e7397e45acfa3ced4cff31df51ae9681647797688df01 552 extras/binary-arm/Packages.xz
  6a583738f0f16e63e6ddae86805c746ad680d6e936961feae84e12a3a9885aa042c362a964852f76c7bed7fe5ce72262651ae9bf2102506b21c4f0904475b3f3 651 extras/binary-i686/Packages
@@ -110,16 +110,16 @@ SHA512:
  184019f356763eb2bb71ecbc3e7bbe9cf1be364adf8484acd4a1f9ad5a0c2b477cb1e5b293f8785d86489ec352134b296e79ab78418a38b453ec6686c0cadabb 3268 lfs/Contents-aarch64.xz
 -----BEGIN PGP SIGNATURE-----
 
-iQHjBAEBCABNFiEEoz/WtaeHFmQNOIJqmbWYb5UmsqoFAmshnAAbFIAAAAAABAAO
+iQHjBAEBCABNFiEEoz/WtaeHFmQNOIJqmbWYb5UmsqoFAmsiubsbFIAAAAAABAAO
 bWFudTIsMi41KzEuMTIsMywyExxpdmFtMy5iaEBnbWFpbC5jb20ACgkQmbWYb5Um
-sqr3LwwAnullh6tv7SE8HOro2uCh+wpzVlqSyQVzvLUcHG3+vXkTJftK7YIb0mAD
-YUXaAnKAV/rBafF9FHiLnLxB+AbwWMsS22daJmnop0d2W/jlhJwRUB0j1jkqveuN
-+2wYI2wij+gQ213srMrqAFzDtReLI4TC2/9hXxzgyV1/YyQAC6MCE8GybdWktMlt
-IRai90oaNl2aP37IQbZ//eGfnHlfwxavFDV17tvHB4vL40L+XbW9cG3nbhd4xWQ1
-3RIrqyq4vBa7hBDR1T2C7vAlj+ipYS5h6vXoOghzss2p4G0Rk624ReI1714vq3p/
-Gy0QFpi6lFgjSMpIBd84a0A1oU/neFfw4brVRqzm+Bm1yahWQZEXT6MRwGflWcmT
-NsVFV4O0V7+6C55XXx9U/dlD4rvwAT1EZXUwmAxVlrOs38GJ2cgBQmm0p9J0Gd13
-+sgOxvsJFMjGsGnTPZHRi/lRGR357ndNBc9P03IFEc2lYxKALxBUD27SCIun3r0W
-Kjpwx/AC
-=Epal
+sqpc5wv+PgJ1q37e+km2bBBXHnbGOHBldanEZYKDG3DHVdQ/aZoTNKXViyHKhcWP
+0LMB26Qb8vPntZjIRzxUJHXrL84fsrRrvaXcAkbM2cQLPi8wnOor9DspAeyCH1T5
+oziLV08Z77rdHJ18kJodGy3YpAbuiRPLZM40Fkp5pKSQap+LpqPRKfF9/rPM2eS4
+CCcZ7/JximxdHeKqmJqnympfQZ0t9Tl8/jje5giWdsvEnRFFne0QptK1dBtMV8PB
+zbk86jOBOXAbQUXGP3qoHPERRVJ79tZ0Xhpg0D7vbjTOFG1ubK4uM5ycx8JV2rzy
+CHbuwSEyaaEwnfdB9RUUgbyd+QZqHS4+3l0Y314pk8mFbpVjqK2oTyZTTYUddI3N
+8HDQbDYriYPTsScqbssu21pIjrUbCZA9XkqCEfVV1y6e0HUhrGuc8105TU/u+O9g
+WCBjkVSj8MGAYbZ9OQxzmBuwQlkO/Ml8oa7+EAJtR0box6IPdjz5/JC3QajQeZwk
+VjFC1Mwi
+=mYwX
 -----END PGP SIGNATURE-----
