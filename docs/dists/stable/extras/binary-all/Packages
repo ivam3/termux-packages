@@ -399,7 +399,7 @@ SHA256: 115acf00c211ca2decc6379848336e43109619b321620cd3c32bf6f65337343d
 SHA512: 65fd549a7d8384cff34e70c8aa7b711c3ce855fc8ebfd82114e4fb7f7cae4f1dabfb650a0f788ef1061a2eb6e1f5e0e7f40f5616858305edf527153e03cedf87
 
 Package: engram
-Version: 3.7.2-1
+Version: 3.8.0-1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 1
@@ -407,12 +407,12 @@ Depends: git, golang, curl
 Suggests: i-haklab
 Homepage: https://github.com/Gentleman-Programming/engram
 Description: Persistent memory system for AI coding agents
-Filename: dists/stable/extras/binary-all/engram_3.7.2-1_all.deb
-Size: 2376
-MD5Sum: ce2a3b9b8042dc77e8edf811504dd4b4
-SHA1: 77457eb8d82cfca35f63dbb6473d21fe78a2b6f4
-SHA256: 78ca358cc94d57df755b32212ad14cd11468df49ee33ebb5c21f4d5e716f667c
-SHA512: 7b4541ad54323c5c0cd2a8350de9d45c8deb85301280e3339082fcfa884eb77892effff626e7ab32b14d2be23f930bb934f834d33df564a810a48042eb2d1220
+Filename: dists/stable/extras/binary-all/engram_3.8.0-1_all.deb
+Size: 2372
+MD5Sum: ac4aab35131d324b89b51db67efcfb97
+SHA1: 8b64ca0f357c8e3c4fd0b3f070cf786d7d5a2b70
+SHA256: 72bff66eb1d3aa64e30a22d310440b7ce3335cc9d57e6f91d2cbdb86c339bb5c
+SHA512: 5dbe1942a80cd5a553fdb11b46f12bbc637fefea33ee96299627e3419eedd1652143eeef1134d6ef1dd136e5e0bc9e30ebbf7c8da9251d8dcd7636ba50f16dab
 
 Package: enum4linux-ng
 Version: 1.3.10

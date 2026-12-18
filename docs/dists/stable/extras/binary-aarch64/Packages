@@ -14,7 +14,7 @@ SHA256: 76e3648071c8623ab848a2b278ac1e4c3185fd5dd3d69a2d8d44a99b4f8b713c
 SHA512: c97867ebd0f71dc50e153f7239e3cfe55ee794e4929ae225306723ab0fd6bae2206269e2aebc7f9f0ad1bc7f11ca850802882d34447262de6407ec71851111f2
 
 Package: antigravity-cli
-Version: 1.5.25-1
+Version: 1.6.0-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 2
@@ -22,15 +22,15 @@ Depends: clang, python, jq, curl, tar, glibc
 Suggests: i-haklab
 Homepage: https://github.com/google-antigravity/antigravity-cli
 Description: Official Antigravity CLI with real-time VA39 memory patching for Termux.
-Filename: dists/stable/extras/binary-aarch64/antigravity-cli_1.5.25-1_aarch64.deb
-Size: 4184
-MD5Sum: 4bf6f8cf528a4132090a9f51dec896ef
-SHA1: 00764a1bfd768d8081d05e2da328ec4ab6b8458b
-SHA256: f4f5c20e5a863e5cea9f2c3facc560882fa9b8aa9b315530187715b0a3ba3a31
-SHA512: 1669b7d4897fbbdfa3152741e826672e6cd2d10491aae1a35b13f91b3c3cc93558e63f7e299870294d11722a6cbac913c3c5e07407f94093acb55259d006b865
+Filename: dists/stable/extras/binary-aarch64/antigravity-cli_1.6.0-1_aarch64.deb
+Size: 4188
+MD5Sum: b5b01dbfb04cda79b34e19e0bc17006b
+SHA1: 19c8508052d85526b61a316ca6d85e1db820323b
+SHA256: 0eced66f6cd7c78b1a839f8467efb46a2af8377d7eb5927d2e07e37e9bc49b46
+SHA512: eb78604ee1045ba64fe0f1d777005aeeb4332d325be1deb139252e46a34cce1cb4340b00e007eaf8a40e12e33cf4888c298e3289d8ec7eedc0508166feaf604b
 
 Package: claude-code
-Version: 2.1.337-1
+Version: 2.1.352-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 2
@@ -38,12 +38,12 @@ Depends: glibc, clang, python, jq, curl, tar
 Suggests: i-haklab
 Homepage: https://github.com/anthropics/claude-code
 Description: NATIVE adaptation of Claude Code for Termux. Agentic coding tool that understands your codebase and helps you code faster through natural language commands.
-Filename: dists/stable/extras/binary-aarch64/claude-code_2.1.337-1_aarch64.deb
-Size: 3460
-MD5Sum: 49c9c1b033b4db2dc247640647186bc5
-SHA1: 19571f8f805418875ba3881e75a89f63a85006da
-SHA256: e6be3a232391c2d19c04b8eb15180596c961ec7af64f4881ac0a45ef8d8f0ee7
-SHA512: b7b250290deca4d352cdde75e5a54131c1dacbb697f64936eb4e12ae99a43ef534e87c405134fb69491c07148ae068fe7dac30e76d34d397afa28aeab7776d67
+Filename: dists/stable/extras/binary-aarch64/claude-code_2.1.352-1_aarch64.deb
+Size: 3456
+MD5Sum: a3a55bfe98b1b72afe248da2a19ebd14
+SHA1: 510ed337cc6cef202cc1aeb4f3016d0b84bf7b44
+SHA256: 62cfdad21bcd93ea723befe110e7b85774f467a702b903b30e2b169a835b47c1
+SHA512: 6ec78d5cd14390c1821b45cfc92dc754617bf7dff940537684ac71cbad1ac2c5ec518b0ceff347141436d5369f24abb9531373ec86ddd07d81c7cb9fa3d6f58d
 
 Package: codebuff
 Version: 1.0.420-1
@@ -78,7 +78,7 @@ SHA256: f2ade49ade26bdf2e2d939fcec2d63580508e514b3abbe3381e4e7570f42e724
 SHA512: 52c9585e0765e3c921a3d4e31edb97b7a6d01dbf119894cc8436d98ce194eb3d31e5437b98884455b3ff1fe47c6d88c882aebcc817295e0a3560fdbc83a079b5
 
 Package: freebuff
-Version: 0.2.38-1
+Version: 0.2.39-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 4
@@ -86,12 +86,12 @@ Depends: glibc, clang, python, jq, curl, tar
 Suggests: i-haklab
 Homepage: https://github.com/CodebuffAI/codebuff-community
 Description: AI coding assistant that edits your codebase through natural language instructions. A buffcode free version with ad-supported — no subscription, no credits, no configuration.
-Filename: dists/stable/extras/binary-aarch64/freebuff_0.2.38-1_aarch64.deb
-Size: 5148
-MD5Sum: b36c7cf0f48f9795e09d8b4bdc7eb2b1
-SHA1: e85f336bc5e7132b8adb3a7a25ee21933a0545ab
-SHA256: 5f291a19dd82c5fe3d2188c5441fe6cf76352c9f1d1050e5b44d061710bbad05
-SHA512: bff87366c941042924f83c405818c5e1a2b1a055bc8c3db2bc89d99ce75f55f7f86f3ecf9c1b875c00b91bae66e88add44bdec44bcbad711deea9e4a4bc38fb7
+Filename: dists/stable/extras/binary-aarch64/freebuff_0.2.39-1_aarch64.deb
+Size: 5144
+MD5Sum: dc4ddbf2b8f127972d8c74a652dc346c
+SHA1: 74482e1769de07c4c87037a1363d2ac3351ce0b1
+SHA256: 70d950d738d1254264aaae189d4b6ef970167012ac03b36cba22db99d198703b
+SHA512: 199304f0d1c3397fbd61a939f2f089168f5dc5c962a2a9d7375997b0806fc3dc5d8776e3bada788c6efc568df7f153a53e40db294e6b492df41c935f697d4bee
 
 Package: herdr
 Version: 0.9.5-1
@@ -142,7 +142,7 @@ SHA256: 14cf73033ee3ee083cf10ec39711a97f538d901f8543b859b281b3cd5d484f1e
 SHA512: 70f33b7bf4338f6259ec8de7c03fedb10e84d996b8124b91f5eb4a20361f09999e63fe9b0d6c3ec4d4153958730fe167b1e70f006c208ed7c276968092db294d
 
 Package: openclaw
-Version: 2026.12.3-1
+Version: 2026.12.15-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 154
@@ -150,15 +150,15 @@ Depends: android-tools, git, curl, nodejs-lts, pacman, python, python-pip, make,
 Suggests: i-haklab, botgram
 Homepage: https://github.com/AidanPark/openclaw-android
 Description: Open-source autonomous artificial intelligence agent.
-Filename: dists/stable/extras/binary-aarch64/openclaw_2026.12.3-1_aarch64.deb
-Size: 43796
-MD5Sum: 56524271780e2d62b18a291b73aee860
-SHA1: 741c48f5dffc6fb0282e6a16d8a036ce35dc6e92
-SHA256: 201b0948a43b8a05773ae0bf0cfaef022ed3129787235ba4dd67f4de705dd0c1
-SHA512: 671555b5ecfff974a53c9e3189c7fc001b43d12f402f3da1c449c819dddff5de5c99c9efda4d0512a10b4f55491d222507c2ad7052d92c84876d0f1f11f3a376
+Filename: dists/stable/extras/binary-aarch64/openclaw_2026.12.15-1_aarch64.deb
+Size: 43852
+MD5Sum: 08e510690f89d341eb8f4faf7e55e999
+SHA1: a04c35e45c6fcd494e24f3cdb104efb479699056
+SHA256: 765749532b8cb3cc19616677d478b9745b474b3b245f3b565a9174cdec805a33
+SHA512: c1752af22409313ef2992cd3ca4100da4ff7abae46ac9668cf18023bd1585f295256ad6a5f73877ad5cd0db7646dd925f28810fa8f4fe609e8782d1c38bacbc5
 
 Package: opencode
-Version: 2.5.1-1
+Version: 2.6.4-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 4
@@ -167,12 +167,12 @@ Suggests: i-haklab
 Provides: opencode-v2
 Homepage: https://github.com/opencode-ai/opencode
 Description: A powerful AI coding agent. Built for the terminal (Native glibc version for Termux). Replaces opencode-v2: same application, one package.
-Filename: dists/stable/extras/binary-aarch64/opencode_2.5.1-1_aarch64.deb
+Filename: dists/stable/extras/binary-aarch64/opencode_2.6.4-1_aarch64.deb
 Size: 6036
-MD5Sum: ec47c99788139a0e71605845036fa843
-SHA1: 62e3fcbf6d0689da7bd2590a24a3313a9d563e0b
-SHA256: 0f822e07f6cf71b526e3fc0f66f95e53b0fdce53626632066555d9f6b933e1d4
-SHA512: 093d76e46f4808f7248dbc883a6dc55963e31c0fa379b976068d63e99c135cac9c680f2c29a6cefc774645d90d370dffa8b216e39d33a67f89e673195feea98a
+MD5Sum: f6ea9c630ee87efe7ea96624e405ad10
+SHA1: fc1bb43c5fbf9b168e57a007e1c61b6a2ef11a44
+SHA256: 4882d05ff0999d7c4ed1fb50076717f70ccf141bc32b5c902bf248550f825f5e
+SHA512: 9bd5761fbb2038c15bb55cb853d350c60263fdba927f49c8def50d8d1bb9e9272e1a1578735a4bfcf2bc0d7bed74b03afd95af5d050c1af2f82e9d92b0426cb8
 
 Package: openjdk-21-x
 Architecture: aarch64
@@ -207,19 +207,19 @@ SHA256: 67d735a99f8cbcc7ba033e42c6944b2f212076f37a2c2afb81dd20cc85db4b56
 SHA512: 5fbfc2b5aaf50e13102e7ebba2ee1534d7cbfac2dd9e65925a51539ccb259622ff5eb18eeea51fbe84e396911a21b1b20a226a369b4637ccb016c46761d3eee8
 
 Package: playwright-proot
-Version: 1.66.0-3
+Version: 1.66.1-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 11
 Depends: proroot, curl, tar
 Homepage: https://playwright.dev
 Description: Playwright CLI for Termux via proroot (Ubuntu 24.04). Enables browser automation (snapshot, screenshot, click, fill) for testing PWAs and web apps on Android.
-Filename: dists/stable/extras/binary-aarch64/playwright-proot_1.66.0-3_aarch64.deb
-Size: 6272
-MD5Sum: b0623d50a5908abb45cfbcbf5a13acdb
-SHA1: 087cf9e8d5967ea193060c447750603c1bd1776e
-SHA256: 6b0bb17f699152b433e3e4a2dc4d968207e6e7184e6b46cdb1dc3f7d4daf5922
-SHA512: d9eb94baefccdab8d9c40a8eb90eb5afb6505140086009ba400da27c09a244884019f4a7a91cdb541ce8a840123f7218c0f48747e955d43b12f2621de7879584
+Filename: dists/stable/extras/binary-aarch64/playwright-proot_1.66.1-1_aarch64.deb
+Size: 6268
+MD5Sum: a0363e48eae6fd1e924b4c65bb0fc57e
+SHA1: 549ca88f8713b49effc6a8f45bb5b7b539f6981c
+SHA256: b0b3a345d5375dc5d69cad22e48c83e8f7d5c1b95dd470a995d48f52e00db344
+SHA512: e2d51bac24d2b27b43384964f60195b1261ebfc8ade7bc635a0cfdab71d080ba7d94a35d030f7007e515d266b8094de51fcc929421f4871e64c7df809afba9dd
 
 Package: proroot
 Version: 1.2.8-2
