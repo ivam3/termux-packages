@@ -5,7 +5,7 @@ set -Eeuo pipefail
 # Configuration
 # Pinned upstream release: reproducible installs, no surprise breakage from
 # "latest". Bump this tag when a new release is packaged.
-VERSION="v2.6.4"
+VERSION="v2.6.6"
 TARFILE="opencode-linux-arm64.tar.gz"
 DOWNLOAD_URL="https://github.com/anomalyco/opencode/releases/download/${VERSION}/${TARFILE}"
 INSTALL_BIN_DIR="${PREFIX}/bin"

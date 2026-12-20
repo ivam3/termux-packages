@@ -53,7 +53,7 @@ Install also: `termux-oracle-skill`, `antigravity-cli`, `claude-code`, `codebuff
 | Field | Value |
 |---|---|
 | Package | `opencode` |
-| Version | `2.6.4-1` |
+| Version | `2.6.6-1` |
 | Architecture | `aarch64` |
 | Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
 | Source | [https://github.com/opencode-ai/opencode](https://github.com/opencode-ai/opencode) |
