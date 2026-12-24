@@ -27,6 +27,7 @@ real_entry="${HOME}/.local/share/rea/app/node_modules/rea-agents/scripts/rea-rea
 [[ -x "$entry" ]] || fail "no se encontró el entrypoint wrapper"
 [[ -f "$real_entry" ]] || fail "no se encontró rea-real.mjs"
 [ "$(node "$entry" --version)" = "6.8.0" ] || fail "el wrapper no ejecuta REA"
+[ "$("$entry" --version)" = "6.8.0" ] || fail "el wrapper no es ejecutable directamente (shebang /usr/bin/env roto?)"
 ok "entrypoint wrapper"
 
 setup_home="$(mktemp -d "${TMPDIR}/rea-smoke-XXXXXX")"

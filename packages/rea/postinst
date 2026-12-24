@@ -134,9 +134,11 @@ ENTRY="${APP_DIR}/node_modules/rea-agents/scripts/rea.mjs"
 REAL_ENTRY="${APP_DIR}/node_modules/rea-agents/scripts/rea-real.mjs"
 
 mv "$ENTRY" "$REAL_ENTRY"
+# Termux has no /usr/bin/env; use the prefix env so direct exec works for MCP clients.
+sed -i '1s|^#!/usr/bin/env node$|#!/data/data/com.termux/files/usr/bin/env node|' "$REAL_ENTRY"
 
 cat > "$ENTRY" <<'REA_ENTRY'
-#!/usr/bin/env node
+#!/data/data/com.termux/files/usr/bin/env node
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";

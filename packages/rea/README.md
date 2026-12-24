@@ -221,7 +221,7 @@ Use REA's own cleanup commands if you also want to remove user data.
 | Field | Value |
 |---|---|
 | Package | `rea` |
-| Version | `6.8.0-3` |
+| Version | `6.8.0-4` |
 | Architecture | `all` |
 | Maintainer | Ivam3 <https://t.me/Ivam3_Bot> |
 | Source | [https://github.com/morluto/rea](https://github.com/morluto/rea) |
