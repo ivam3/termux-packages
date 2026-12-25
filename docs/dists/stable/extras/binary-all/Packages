@@ -399,7 +399,7 @@ SHA256: 115acf00c211ca2decc6379848336e43109619b321620cd3c32bf6f65337343d
 SHA512: 65fd549a7d8384cff34e70c8aa7b711c3ce855fc8ebfd82114e4fb7f7cae4f1dabfb650a0f788ef1061a2eb6e1f5e0e7f40f5616858305edf527153e03cedf87
 
 Package: engram
-Version: 3.8.0-1
+Version: 3.9.0-1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 1
@@ -407,12 +407,12 @@ Depends: git, golang, curl
 Suggests: i-haklab
 Homepage: https://github.com/Gentleman-Programming/engram
 Description: Persistent memory system for AI coding agents
-Filename: dists/stable/extras/binary-all/engram_3.8.0-1_all.deb
+Filename: dists/stable/extras/binary-all/engram_3.9.0-1_all.deb
 Size: 2372
-MD5Sum: ac4aab35131d324b89b51db67efcfb97
-SHA1: 8b64ca0f357c8e3c4fd0b3f070cf786d7d5a2b70
-SHA256: 72bff66eb1d3aa64e30a22d310440b7ce3335cc9d57e6f91d2cbdb86c339bb5c
-SHA512: 5dbe1942a80cd5a553fdb11b46f12bbc637fefea33ee96299627e3419eedd1652143eeef1134d6ef1dd136e5e0bc9e30ebbf7c8da9251d8dcd7636ba50f16dab
+MD5Sum: 6cd12708e32bc923b97a237dc43e7f09
+SHA1: 1153815a48120baa357a1a49f46713873763c88b
+SHA256: 00cfa0e5e9805dd70a9884ace8ef22224a70587965e585f2f112134392f9af2d
+SHA512: a05f08815ae9af93281e98bb7d82602bbeb6231801f1300e398cebeee724f5e2f6356d30c55eea6b06cdd20b2bbef95d934b6560767c61a64fbea2702511daa0
 
 Package: enum4linux-ng
 Version: 1.3.10
@@ -1181,7 +1181,7 @@ SHA256: 9fc877a9f1136755556a98d7f9c63ee890c1523058ec2ed5c2307d8f116e453b
 SHA512: cb76efe4927b3162111614c11a8a579b637d16a029bcaa325e919467034ddc24278d4a3a317e28c45a00382a8a9e1e15be153a0db28097d83883972621577a98
 
 Package: rea
-Version: 6.8.0-3
+Version: 6.8.0-4
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 5
@@ -1189,12 +1189,12 @@ Depends: nodejs-lts (>= 22.23.4), npm, apktool, rizin, procps, curl, ca-certific
 Suggests: chromium, ghidra, i-haklab
 Homepage: https://github.com/morluto/rea
 Description: Reverse engineering agent CLI for binaries, Android apps, JavaScript and web apps, packaged for Termux.
-Filename: dists/stable/extras/binary-all/rea_6.8.0-3_all.deb
-Size: 5360
-MD5Sum: 2b67e6fea5c7b58fbc6aab3f284d3465
-SHA1: c069d9f22267773d935cb47c3713c5ea0d337049
-SHA256: cb9cf6757e0e2474a594f4dd58bb6ec7509daaff636cf43a1e9e0dc3e59e62f9
-SHA512: fae38f6cf3549d4c8675e207cc3135ba55b0d8b1f104cd40f243a4508789802876c2ba936900c210616629b0d9454215c82820002c34a27ce6eccc62a9168b2e
+Filename: dists/stable/extras/binary-all/rea_6.8.0-4_all.deb
+Size: 5412
+MD5Sum: e0872b453692fcb616331fc6fd6538a1
+SHA1: 943500d6eee599b805a0d6a42e54af1db1a7c869
+SHA256: b2e353369ae8b60a1b26fb91a05af89529bc5bd0085ac7a77d439ba1f23f2c37
+SHA512: 7c307d30692b8467388a651132b822803ef01bc20e0b8e4d4b9f8ce8b36cd3e409e6e1fedeeac5642dca4be1904e64751461f9e68a23b8d5d2769235366565b9
 
 Package: recon-ng
 Version: 5.1.2

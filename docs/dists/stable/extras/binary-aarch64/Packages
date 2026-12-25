@@ -14,7 +14,7 @@ SHA256: 76e3648071c8623ab848a2b278ac1e4c3185fd5dd3d69a2d8d44a99b4f8b713c
 SHA512: c97867ebd0f71dc50e153f7239e3cfe55ee794e4929ae225306723ab0fd6bae2206269e2aebc7f9f0ad1bc7f11ca850802882d34447262de6407ec71851111f2
 
 Package: antigravity-cli
-Version: 1.6.1-1
+Version: 1.6.4-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 2
@@ -22,15 +22,15 @@ Depends: clang, python, jq, curl, tar, glibc
 Suggests: i-haklab
 Homepage: https://github.com/google-antigravity/antigravity-cli
 Description: Official Antigravity CLI with real-time VA39 memory patching for Termux.
-Filename: dists/stable/extras/binary-aarch64/antigravity-cli_1.6.1-1_aarch64.deb
+Filename: dists/stable/extras/binary-aarch64/antigravity-cli_1.6.4-1_aarch64.deb
 Size: 4184
-MD5Sum: 48d44dc33e0f3737f7f07b1aaa9910eb
-SHA1: f208b996747ff1f3dc713f68e43ba49b726e39db
-SHA256: 52711c90d0e769104a78a9b56366f294b6f7af6124688d813ac6b89763f864e2
-SHA512: 84655d9f047ed7b7fbb5a60c8268d0d6ad160927f8627c1225723c16cfc010fd12249e3b425e7ce605298b6e2a5940822c26746b9cfc7874e4c26f1aee7ec944
+MD5Sum: 135476ca0d1929610ed3c0cca729be9f
+SHA1: 5fda6c3757ed937f28af5a22298bf6e85e086346
+SHA256: 0ed9dc795e3f796d4592f849e759a494ed91343ebba1e206e4e4f419f06ee95e
+SHA512: 2b0214d84498164f7e0e4453a16b0a553a21feb5bc6654ed1f3752ff6ef3e9163cca835e986965f60bda97b9a222105bae266ed5a0aa70b7446683cb3bc54532
 
 Package: claude-code
-Version: 2.1.353-1
+Version: 2.1.358-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 2
@@ -38,12 +38,12 @@ Depends: glibc, clang, python, jq, curl, tar
 Suggests: i-haklab
 Homepage: https://github.com/anthropics/claude-code
 Description: NATIVE adaptation of Claude Code for Termux. Agentic coding tool that understands your codebase and helps you code faster through natural language commands.
-Filename: dists/stable/extras/binary-aarch64/claude-code_2.1.353-1_aarch64.deb
+Filename: dists/stable/extras/binary-aarch64/claude-code_2.1.358-1_aarch64.deb
 Size: 3464
-MD5Sum: 2434566320bdc757d195c8ce2984c91f
-SHA1: cd43d2e91828c491ca23d08496d909670df7eb7f
-SHA256: cc20301fd00d94d074b70bcd5b2f7ebf70fd5746e20d616ecc71ded6756cdb2f
-SHA512: 8c27075803862c33f512ac5301c9cbab0a734c9663eb83ff3718542c9779425414521b1c4e26288ed2d3f2d598d2d87236ba06c0821ba54c9f800eafb14941c0
+MD5Sum: a24ce9a674884d3882452fd7a9308210
+SHA1: 36d5696c4a9f2e7c7b7e6b7ed142c7aa8227fd2a
+SHA256: f1e0a74b7142f1eb4ef3646ff5a58664ef82ff89671e14908db38ff1facf705d
+SHA512: e78d2ed4c2ab331d8e43896708fff04b805a34996e632cf6d013997b4f4103f07f19e0a416a767d7ccfa30534e049f643bf073d7f9ca05da95573fd6295d60cf
 
 Package: codebuff
 Version: 1.0.420-1
@@ -142,7 +142,7 @@ SHA256: 14cf73033ee3ee083cf10ec39711a97f538d901f8543b859b281b3cd5d484f1e
 SHA512: 70f33b7bf4338f6259ec8de7c03fedb10e84d996b8124b91f5eb4a20361f09999e63fe9b0d6c3ec4d4153958730fe167b1e70f006c208ed7c276968092db294d
 
 Package: openclaw
-Version: 2026.12.16-1
+Version: 2026.12.20-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 154
@@ -150,15 +150,15 @@ Depends: android-tools, git, curl, nodejs-lts, pacman, python, python-pip, make,
 Suggests: i-haklab, botgram
 Homepage: https://github.com/AidanPark/openclaw-android
 Description: Open-source autonomous artificial intelligence agent.
-Filename: dists/stable/extras/binary-aarch64/openclaw_2026.12.16-1_aarch64.deb
-Size: 43796
-MD5Sum: c9e4b55da10f8f7af809c0c5de45b4c9
-SHA1: ef4092dabbd82dc77c660568686bac9d5ef60e71
-SHA256: 7d02616fe2b942857b9db9432a9eb52206298c266e14731b225ed19c8541776b
-SHA512: a07d58b0975e6262e621d0fbaa0ab463d3531467c30b08e839fab14d0507b9ef259488f6517dccc4505276e4ac0e7453b9dc13f98ce8b2bf3978b2caf8adb5e3
+Filename: dists/stable/extras/binary-aarch64/openclaw_2026.12.20-1_aarch64.deb
+Size: 43852
+MD5Sum: 0be8f74c425223d78efdb6a2389d81c4
+SHA1: 46e987962db45c94a66c9388bdae7d20f1898818
+SHA256: ddb9a530bf7d05599c13b55328c5da52fdba7054eaf0a587a4e63fe88f60b0fd
+SHA512: 9c7d84d77be3682403654d84a7d5e9eeb8707a3ba74877d7cdaced37bdf1f558ac516a37582d0f154a2ea972d78db73c366a02976ae3236126f2ea9eff304112
 
 Package: opencode
-Version: 2.6.6-1
+Version: 2.6.7-1
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 4
@@ -167,12 +167,12 @@ Suggests: i-haklab
 Provides: opencode-v2
 Homepage: https://github.com/opencode-ai/opencode
 Description: A powerful AI coding agent. Built for the terminal (Native glibc version for Termux). Replaces opencode-v2: same application, one package.
-Filename: dists/stable/extras/binary-aarch64/opencode_2.6.6-1_aarch64.deb
+Filename: dists/stable/extras/binary-aarch64/opencode_2.6.7-1_aarch64.deb
 Size: 6032
-MD5Sum: bb2ed3664b340825efd7b4ad751752f0
-SHA1: 42f7064a08bad3d0a6f7dd9a2f160b690733e238
-SHA256: 77781cc8b32244667b72a1e972fdeb8ab9217f549cde160589d1bbe2c1c3e357
-SHA512: c9280f2ed871f5f5031f1658805cc67603a61db09e3446a14fb58539e04dd6b3a1e4ecd381e9176d9a9f448f7462e23ceff1dfa44c780caa786aa7aa54ea4d99
+MD5Sum: d17f072e7026111d78a327564bf23826
+SHA1: af666d35b0b409b53460d251bb5789f1b201ea42
+SHA256: a971915d7f7f545d22b8ab2937b263ed915e1a4558393dcb68eae578237a295f
+SHA512: 95462f0ba460359ea825c19914d317cb19ae44af3f505d72bebf347bc4f997635000cf071f5141a04dbb97285dd7e7e3bf29a254261c0b23920ff690a3c624cb
 
 Package: openjdk-21-x
 Architecture: aarch64
