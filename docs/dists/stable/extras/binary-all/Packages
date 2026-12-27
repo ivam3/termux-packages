@@ -1309,7 +1309,7 @@ SHA256: f12ab3456ed764e665747e7d788e98807962f5900d5a0976b2ef16a1daab0f4c
 SHA512: 06202745450d615babdefb2057a6bcc7a645d18c6b43119d7ac243701fb3ead3a75a50ebc569c225020846e9e35cf8863abc76934808b42c873c6ce23f2e3ff8
 
 Package: stegsnow
-Version: 20130616
+Version: 20130616-1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 1
@@ -1317,12 +1317,12 @@ Depends: curl, make, automake
 Suggests: i-haklab
 Homepage: https://www.kali.org/tools/stegsnow/
 Description: Hide messages in ASCII text by appending whitespaces to the end of lines.
-Filename: dists/stable/extras/binary-all/stegsnow_20130616_all.deb
-Size: 1908
-MD5Sum: 3e2764918910eeb19c7316308912c1c5
-SHA1: 8349125b36b0cbe9da4f46b77a1fd840aab725bd
-SHA256: e2c85e9bfa9c3bfa02ed628eb357442aeff1c1b8d0e7587124a204af30ee75da
-SHA512: fc014c330187f499ee103300b1826a620c3d667b3940196cc43f810007adae60829b845ed3e63733227e612c522f800bba6a7a43f295dfe6e79bacfc68bc50b6
+Filename: dists/stable/extras/binary-all/stegsnow_20130616-1_all.deb
+Size: 1952
+MD5Sum: 59abdac1ba6a068ceae25b87657298c5
+SHA1: 801274a636c264ad9f2585743c1b9b4184825775
+SHA256: f71e96c053a1ff5e18d8dba2ee9dd03307a9dee2a8bbc20d22a519177ebe4cf3
+SHA512: 798b1a504fd1b4df4c7d73e7c02a22dfdcc2b4b13c437e098c9d811831dd44532ed4b0fc1ff9bfed2ebcf06f2335e9a17b9c8d35a6815bfc2320bb6242f71b0d
 
 Package: sublist3r
 Version: 1.0
