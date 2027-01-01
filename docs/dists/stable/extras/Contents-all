@@ -269,6 +269,7 @@ data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/ollama.md      
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/omniroute.md    i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/open-lovable.md i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/openclaw.md     i-haklab
+data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/opencode-desktop.md i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/opencode-v2.md  i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/opencode.md     i-haklab
 data/data/com.termux/files/home/.local/etc/i-Haklab/Tools/Readme/openjdk-21.md   i-haklab
@@ -426,6 +427,7 @@ data/data/com.termux/files/home/.local/libexec/i-Haklab/show                    
 data/data/com.termux/files/home/.local/libexec/i-Haklab/speedtest                i-haklab
 data/data/com.termux/files/home/.local/libexec/i-Haklab/tunnel                   i-haklab
 data/data/com.termux/files/home/.local/libexec/i-Haklab/txt2media                i-haklab
+data/data/com.termux/files/home/.local/libexec/i-Haklab/version                  i-haklab
 data/data/com.termux/files/home/.local/libexec/iH-AI.py                          i-haklab
 data/data/com.termux/files/home/.local/libexec/iH-ai-shell.py                    i-haklab
 data/data/com.termux/files/home/.local/libexec/pkg2conf                          i-haklab

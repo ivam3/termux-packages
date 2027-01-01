@@ -399,7 +399,7 @@ SHA256: 115acf00c211ca2decc6379848336e43109619b321620cd3c32bf6f65337343d
 SHA512: 65fd549a7d8384cff34e70c8aa7b711c3ce855fc8ebfd82114e4fb7f7cae4f1dabfb650a0f788ef1061a2eb6e1f5e0e7f40f5616858305edf527153e03cedf87
 
 Package: engram
-Version: 3.9.0-1
+Version: 3.10.0-1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 1
@@ -407,12 +407,12 @@ Depends: git, golang, curl
 Suggests: i-haklab
 Homepage: https://github.com/Gentleman-Programming/engram
 Description: Persistent memory system for AI coding agents
-Filename: dists/stable/extras/binary-all/engram_3.9.0-1_all.deb
+Filename: dists/stable/extras/binary-all/engram_3.10.0-1_all.deb
 Size: 2372
-MD5Sum: 6cd12708e32bc923b97a237dc43e7f09
-SHA1: 1153815a48120baa357a1a49f46713873763c88b
-SHA256: 00cfa0e5e9805dd70a9884ace8ef22224a70587965e585f2f112134392f9af2d
-SHA512: a05f08815ae9af93281e98bb7d82602bbeb6231801f1300e398cebeee724f5e2f6356d30c55eea6b06cdd20b2bbef95d934b6560767c61a64fbea2702511daa0
+MD5Sum: a9b7b09e7826a3580a4bb73df273afd0
+SHA1: 877930d0e0ff002a3bd978a5d159937baf0b61e2
+SHA256: a95cf4a5fb6a72637f2b9dcc0fdd964754e2168eb819de77b2e3c79f21407952
+SHA512: 1cd8c0ead5340ff77f3f65a5a055542df1237d93b8ce382887f9b1e54edbcf288a725ed7752aaa3b20f0fa91ab8ad5cbe71959034b59b5829549ee07cc767713
 
 Package: enum4linux-ng
 Version: 1.3.10
@@ -815,20 +815,20 @@ SHA256: 7314363d3c2ea23da381084bc93d3036961f143a20917f3e61e5ab8fe9c374f6
 SHA512: b6fd9867e1d15bd89b2276105215ffc2079ed00a2c00f7e99f8bf70bc99e6be3a000d2f1936eee7258ab9ae456d8a921aea1267850a0a61cdbb73e278379fb9c
 
 Package: i-haklab
-Version: 3.13.38
+Version: 3.13.40
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 26214
+Installed-Size: 26236
 Depends: x11-repo, termux-api, termux-elf-cleaner, termux-tools, termux-gui-package, tur-repo, util-linux, lsd, apr, which, apr-util, autoconf, axel, bat, bc, binutils, fontconfig-utils, bison, clang, coreutils, curl, debianutils, dnsutils, dos2unix, duf, execline, fd, file, findutils, fish, fzf, gawk, git, glibc-repo, glow, golang, gpgme, irssi, jq, libassuan, libcaca, libffi, libgcrypt, libgmp, libgpg-error, libgrpc, libiconv, libmpc, libmpc-static, libmpfr, libmpfr-static, libpcap, libsodium, libsodium-static, libsqlite, libtool, libxml2, libxml2-utils, gnupg, make, mandoc, megatools, mlocate, ncurses, ncurses-utils, neofetch, ninja, nodejs-lts, ollama, openssh, openssl, openssl-tool, php, php-apache, pkg-config, procps, pv, python, python-pip, readline, ripgrep, rust, sqlite, strace, tar, tor, torsocks, translate-shell, ttyd, unzip, wget, yazi, zip, zlib
 Suggests: openjdk-17, perl, ruby
 Homepage: https://github.com/ivam3/i-Haklab
 Description: Hacking lab containing an extensive suite of open source tools ported to Termux focused on programming, develop, pentesting, scan/find/explotation/post-explotation of vulnerabilities
-Filename: dists/stable/extras/binary-all/i-haklab_3.13.38_all.deb
-Size: 3768872
-MD5Sum: cb15f7630e8ca1264a9303efa510cdf2
-SHA1: f4da804ad7c2fa29ca561fa1a7eedd5f23632afb
-SHA256: 359776c8510badbb1a199a33284dfef9d387b80c7b34c0076a0163adb3c3373a
-SHA512: cc68e7d3ff16c2345bd186ebc7eb3d30b4bbd8facd494db433b58fd0c053c283d6a6ad8f798f8c7293386a2e7147b87f37462feedceef0527e135c819fc7bae0
+Filename: dists/stable/extras/binary-all/i-haklab_3.13.40_all.deb
+Size: 3773876
+MD5Sum: 235870000e4032aff43cee01a0a7a509
+SHA1: 13f697c193360c4e3f421165e1e018ce72131933
+SHA256: 9706f6ef36b086fea18044b29969fc1afc78ad09a9ee29ad4bfef37973d4d824
+SHA512: 69e30980f8434f003105868bef6a2b0d10869b26a898b639094735d7e90229959ccf06e0e420f2eaf9f91ede6cd2e66984f3d3a9a753cb6eb85d565bca9d3cf1
 
 Package: infoga
 Version: 1.0
