@@ -1,6 +1,6 @@
 {
   "name": "maltego",
-  "version": "4.7.0-1",
+  "version": "4.15.0-1",
   "arch": "all",
   "homepage": "https://www.maltego.com",
   "maintainer": "Ivam3 <https://t.me/Ivam3_Bot>",
@@ -9,7 +9,7 @@
   "description": "Maltego is a software focused mainly on forensic analysis and developed to make link analysis and data mining more conducive from IP domains, emails, telephones, geographic locations... that is, the starting point of an investigation.",
   "files" :{
     "maltego": "bin/maltego",
-    "img/maltego.png": "/data/data/com.termux/files/usr/share/applications/maltego/img/maltego.png",
-    "maltego.desktop": "/data/data/com.termux/files/usr/share/applications/maltego/maltego.desktop"
+    "img/maltego.png": "/data/data/com.termux/files/usr/share/icons/ivam3/maltego.png",
+    "maltego.desktop": "/data/data/com.termux/files/usr/share/applications/maltego.desktop"
   }
 }

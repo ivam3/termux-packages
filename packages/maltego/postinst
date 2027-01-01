@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 IFS=$'\n\t'
-v="v4.7.0"
+v="v4.15.0"
 echo "Downloading Maltego (It could take a while)..."
 curl -fsSL https://downloads.maltego.com/maltego-v4/linux/Maltego.$v.linux.zip \
   -o ${TMPDIR}/maltego.zip
