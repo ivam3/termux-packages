@@ -94,20 +94,20 @@ SHA256: 8fea0e9033aa2581ec7a271835a714cb69f492db8fd66ec1d4ab76708556da5a
 SHA512: e924ae3420442e7b447dbfb635c0fa27342f15c4c637b7b239122fb2f0f4db8c5a493b0f1cca433e7f0f69d8b6107e126f40dc154e26683ab3b20ae7e75fbd42
 
 Package: herdr
-Version: 0.9.5-1
+Version: 0.9.5-2
 Architecture: aarch64
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
-Installed-Size: 2
+Installed-Size: 11
 Depends: curl, coreutils, gawk
 Suggests: i-haklab
 Homepage: https://github.com/herdrdev/herdr
 Description: the runtime your coding agents live on - static binary for Termux (installs to $PREFIX/bin via postinst, always latest stable)
-Filename: dists/stable/extras/binary-aarch64/herdr_0.9.5-1_aarch64.deb
-Size: 4720
-MD5Sum: 1d5f9d7a9ee445f1f285c9935de9c333
-SHA1: 79d1aab0b1abb457a08e319c01f39fd1d27589f4
-SHA256: 4f729c25bddbd77103d6eed469755af146f81bbd1a97bc7a99a45c61482452d9
-SHA512: dfdaa35dcbc680882a17e86cb5e05d0b7c234d09fbf0f2b584c60e8bfd64ec4d856f61d4bdddb89dbbd596a648fd829032999ce120ddc4e3dce92693678dda6e
+Filename: dists/stable/extras/binary-aarch64/herdr_0.9.5-2_aarch64.deb
+Size: 10924
+MD5Sum: ce164bd97cbed3e2d4adbb4b67dec39d
+SHA1: 000dcb789e7917d1ed8421328d8577e80d6f618b
+SHA256: 8b1e19d0ac95d96a15d990096bcf4f999ad6344727865b1ae56282d6c9799e64
+SHA512: 4f696ee666f71803810f3277791d30661419be47081bf2752887e1087ed3a520dbf0b9b38138d2f187edd15a4fcaa5e8fe9d421630978c558b1665a25ea73b58
 
 Package: mimocode
 Version: 0.1.18-1

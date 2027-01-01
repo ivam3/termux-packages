@@ -114,7 +114,9 @@ data/data/com.termux/files/usr/share/deepseek-harness/glibc-compat.js           
 data/data/com.termux/files/usr/share/deepseek-harness/link-compat.cjs            deepseek-harness
 data/data/com.termux/files/home/.freebuff/.env                                   freebuff
 data/data/com.termux/files/usr/share/freebuff/freebuff_helper.c                  freebuff
+data/data/com.termux/files/usr/share/applications/herdr.desktop                  herdr
 data/data/com.termux/files/usr/share/doc/herdr/README.md                         herdr
+data/data/com.termux/files/usr/share/icons/ivam3/herdr.png                       herdr
 data/data/com.termux/files/home/.mimocode/.env                                   mimocode
 data/data/com.termux/files/usr/share/mimocode/mimocode_helper.c                  mimocode
 data/data/com.termux/files/usr/bin/muse-code                                     muse-code

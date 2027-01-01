@@ -799,7 +799,7 @@ SHA256: e0ca2e40b10b319821e18c99fe8e812168e8073d952de9b351fa073c526b5ad9
 SHA512: a1b680b3ffbea958b5c9cb731ec3c9fb8a205439347b99a2dee8122fb12df08b83bdc6de8c276454a068acfa971642266fb95d952d2940bc2b6549e280f3b6ba
 
 Package: hydra-gtk
-Version: 9.6
+Version: 9.6-1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 273
@@ -807,12 +807,12 @@ Depends: autoconf-archive, git, cmake, make, automake, gtk2, libgcrypt, libgpg-e
 Suggests: i-haklab, x11-repo, xwayland
 Homepage: https://github.com/vanhauser-thc/thc-hydra
 Description: Number one brute forcing tool in ciber security on cli and x11(graphical interface).
-Filename: dists/stable/extras/binary-all/hydra-gtk_9.6_all.deb
-Size: 236588
-MD5Sum: f9802950eccda2d578ab0a34b0237d7a
-SHA1: 31d2f9ca09f14faa84bdc49cc732addb685d2eba
-SHA256: 7314363d3c2ea23da381084bc93d3036961f143a20917f3e61e5ab8fe9c374f6
-SHA512: b6fd9867e1d15bd89b2276105215ffc2079ed00a2c00f7e99f8bf70bc99e6be3a000d2f1936eee7258ab9ae456d8a921aea1267850a0a61cdbb73e278379fb9c
+Filename: dists/stable/extras/binary-all/hydra-gtk_9.6-1_all.deb
+Size: 236636
+MD5Sum: ea7d59f5b4d4e9640b197718f697fe85
+SHA1: 010aef707ca2ab25917b6b6aaf8f46f44498e559
+SHA256: 42bfb81947a8cf3900c873b686f3fc6a96aabdb0a98c026bbdef4af97bc644df
+SHA512: fc3e0554f881c14b8f790701424e2352e5abf549e45c90a201e352e6d500b8ff34261dac98299fea14899133da15a2a59cab9ea604ee7ed96174b21b6933df44
 
 Package: i-haklab
 Version: 3.13.40
@@ -911,7 +911,7 @@ SHA256: 61d9fc6342b854a8a5aeccbb62952b6519afffd82f2df72fd3c6a0523fa4f90e
 SHA512: 97065b5e985fd57eaa1420412582d92a8a519899d51f488f6ac2f093d70d9a093d80ed520001835a2ec78fe9b0b6cd047bdadd2058cce70dea03d08a86e683c2
 
 Package: maltego
-Version: 4.7.0-1
+Version: 4.15.0-1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 15
@@ -919,15 +919,15 @@ Depends: openjdk-21, curl, findutils
 Suggests: i-haklab, xwayland
 Homepage: https://www.maltego.com
 Description: Maltego is a software focused mainly on forensic analysis and developed to make link analysis and data mining more conducive from IP domains, emails, telephones, geographic locations... that is, the starting point of an investigation.
-Filename: dists/stable/extras/binary-all/maltego_4.7.0-1_all.deb
-Size: 15988
-MD5Sum: 440e19d7c34916ccb8a578b975207890
-SHA1: ab3a98f003fd6bc9e5e61c3682393062da89c590
-SHA256: da4df04662d8b68c9f5e9661b2c193ec5abd6c113700b9a6d0aee01ce1baeea1
-SHA512: 029c74a423ccb4bde8cde64be7cf0e42a2748ee89959380a15a446afa6440e263bff33160d0538b16fa1ada1ed42516f963153a286a433e2028e1f6dbb3801d2
+Filename: dists/stable/extras/binary-all/maltego_4.15.0-1_all.deb
+Size: 16004
+MD5Sum: 6b17b63e49284283a5aeb93914881e5d
+SHA1: 26d3de664469ce435fa0741c4e3d0da6decde1e6
+SHA256: adda22d9185c1c57cb757754a6f4ea9ac16ce539492d16e9e76393a79b6ac926
+SHA512: 270b7db9bfd053dc4dd05312c2dc94497f74005c95a38ba3e466ffeb1fb73a7596b1245029cd45aeabc74eabe494a9ef9ab34a0cb0cf2328cedbd548b066e657
 
 Package: markdown-viewer
-Version: 1.1.0
+Version: 1.1.1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 84
@@ -935,12 +935,12 @@ Depends: git, python, python-pip
 Suggests: i-haklab, firefox
 Homepage: https://github.com/ivam3/markdown-viewer
 Description: A lightweight web application to view markdown files.
-Filename: dists/stable/extras/binary-all/markdown-viewer_1.1.0_all.deb
-Size: 85088
-MD5Sum: 5e5a39aa4379c7d23f8c77c77f8469fd
-SHA1: 7844193c5b2e94eea813f5084a660b086cf35963
-SHA256: 7b07dfbfafb28a44f9cfca902d3e6800ec0148abebd4ae88ac934842aa0b5cf3
-SHA512: 1c9ec6a99ecf0af348d901d78f9d8993ed4043ec97cb8774f8aef4719c645a738a478de113bd18bc076c0d180c58698ca89e83c655441a1bc3634ae167d438ab
+Filename: dists/stable/extras/binary-all/markdown-viewer_1.1.1_all.deb
+Size: 85052
+MD5Sum: 07628e757c5a6fd799ce0b7e38923835
+SHA1: 4da3609b742b30eadb4e848af6a8a914e2b64295
+SHA256: 27bba2cd90d5eb0e264567541482f509d7d4b4ea0ae3349020b5064ae8763c61
+SHA512: bfb599881a5cf4da12e419934c18fb7a024d1f7993e8fc54ae97346fc1866eee08f6185a510f7a36f271030801665c1f12478f3b9db68f3051e354254a227dd3
 
 Package: metasploit-framework
 Version: 6.5.15-3
@@ -1149,7 +1149,7 @@ SHA256: 922cf6d941c053069f2925e922f5c3f4b3c0df6f28d8b4c68f0f156b62c840d3
 SHA512: e1440af98739b27333795c808dd7576f3ff029a274a297f3a7b1c681e45498820370e8e3da9fbed643fb8d2e3bd9663159d44e329595ce5f938adb24d9f9b666
 
 Package: putty
-Version: 0.77
+Version: 0.85-1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 56
@@ -1157,12 +1157,12 @@ Depends: x11-repo, clang, cmake, openssh, curl, tar, putty-tools
 Suggests: i-haklab
 Homepage: https://www.ssh.com/academy/ssh/putty/linux
 Description: Graphical terminal program that supports the SSH, telnet, and rlogin protocols and connecting to serial ports.
-Filename: dists/stable/extras/binary-all/putty_0.77_all.deb
-Size: 58568
-MD5Sum: 6bfb3b9d51fdf540c747c70d108f2685
-SHA1: e074dbb6a2a3628494ab211051c3ddcafa9ec004
-SHA256: 2d89fd7476a02bf16a89bd2434da227653eb271db0dc19858e03e702f2652461
-SHA512: 2639b10727067e26e17d521af5ef65f75a91969faf3326e82b2a8cd8c6615c156332b27bb82bedb98392c493d3b1e1a4b5c34f2e8598eb1da8f9bce725f0c784
+Filename: dists/stable/extras/binary-all/putty_0.85-1_all.deb
+Size: 58668
+MD5Sum: 8e341b35c7558dedab39e3996238686a
+SHA1: 53f9c5a8db86e09c80b961b7bb2db81557838e7c
+SHA256: f866ef48586f4b1bbc0316ebdc1f5b396e4221e6c6d5581b58382abb5e0e45d6
+SHA512: 64cd75e7cddb7631b622b0eafe8da9046b83fee7359876c90badc0910454cdf43e67154b3af980f1c3f15d791fe1480ff0b7141f1e606a502cc4f2d442c6271c
 
 Package: quack
 Version: 2.0
@@ -1341,7 +1341,7 @@ SHA256: e288acf8a3dcf00083456c02a72f369ff342e94e37561346ae76705c70736a80
 SHA512: d89eafeb96f340522c2acb4d99c6e9ce2e5731eee3bbadbba302bcb096173d5607178a6cbe141029130e23b02399c4801e8c56604156da1e94c210c8905fe9b0
 
 Package: terminus-game
-Version: 1.0.0-4
+Version: 1.0.0-6
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 817
@@ -1349,12 +1349,12 @@ Depends: nodejs-lts
 Suggests: chafa, termux-api, i-haklab
 Homepage: https://github.com/mprat/Terminus
 Description: Terminal port of Terminus, the Linux learning adventure game.
-Filename: dists/stable/extras/binary-all/terminus-game_1.0.0-4_all.deb
-Size: 410036
-MD5Sum: 6f63d347846d68ac096e68378fca6b5e
-SHA1: 665e78d9a59bb35a9e3b59caa8d7b5540c94dd75
-SHA256: 211e230f0ba0b47a72829dce5381d407e4be205b8e6b5312c63cedaa5439f129
-SHA512: 4b84e134e0aa3d6586065e13b57247c0337024d21147ddd8e65e53c848650315cff827b9cd8b7f4b1e73bf6c8e163e9d0e3d04c4c69e582926942e65d22178c6
+Filename: dists/stable/extras/binary-all/terminus-game_1.0.0-6_all.deb
+Size: 410288
+MD5Sum: c7ecd27271f0c820dcfc5367a36ce796
+SHA1: 2c4db05dea39ea588cb818a2d7166543ce415cfd
+SHA256: e56fa25ec40a32ff63649f1515506d8d29c184aced30816e25ec928c931e1af7
+SHA512: ce083814541833ec6be445c83786520f6ac521132806c763a9715e960acce55a2c5d35b30c132ae210d059c49ce509084175ffd9bbe7616708d19a8e4495017e
 
 Package: termux-desktop-bspwm
 Version: 0.1.1
@@ -1533,7 +1533,7 @@ SHA256: 59a3d27be56ea042b1c6277ada92c6cc8d79a1e6f0675f5f8818039e3061c031
 SHA512: cb6f8ed527bd6209dbdad76828b12e5f3d05e08a6af5713b50100d4f608f86fac467bdc0834f0fdbac7be41903b9ed253ad5e37f3561199ba4041b8bf5ffbc86
 
 Package: xapt-management
-Version: 2.0.0
+Version: 2.0.1
 Architecture: all
 Maintainer: Ivam3 <https://t.me/Ivam3_Bot>
 Installed-Size: 44
@@ -1542,12 +1542,12 @@ Recommends: x11-repo, python-tkinter
 Suggests: i-haklab, termux-desktop-xfce, xwayland
 Homepage: https://github.com/ivam3/xapt-management
 Description: Tkinter graphical frontend for APT on Termux, with package search, filters, details and safe APT operations.
-Filename: dists/stable/extras/binary-all/xapt-management_2.0.0_all.deb
-Size: 45348
-MD5Sum: c9afe348d0116957792a06de3478e733
-SHA1: a9f489dfeb236341c420f888a8e9ae7039822f10
-SHA256: 1663d205e560aa537ed93ce9ee80cd7b04f24829f0f6fafa1a1d9cef2466c83e
-SHA512: 8fb63fe64eab2307316f910e8c26f053425d1959ab1f85fe902bec8a04f8713c79e95a261402d704606c4db2271ed3853d92396f0cfec0008c22855fe1a041f1
+Filename: dists/stable/extras/binary-all/xapt-management_2.0.1_all.deb
+Size: 45340
+MD5Sum: 3e37415db0491cbbd02bd4ccc050d452
+SHA1: 7d1fde092e61545c1b6705013f3e1e47c627f8a6
+SHA256: 90ea300ab88535f45c047e8a7ec1af201dcad7de911e3292cb94412e939ecf4c
+SHA512: 061ba838af9cebf8e1cd01e3759aca5c7d3abff3cf67a69453908251a7d38b200aa057e3495194112cdb0ea29e91814d6d60c9c9a0b96c3d304fdadded2504f4
 
 Package: xleak
 Version: 0.2.5
