@@ -21,7 +21,7 @@
   "description": "Ghidra is a software reverse engineering (SRE) framework",
   "files" :{
     "ghidra": "bin/ghidra",
-    "ghidra.desktop": "/data/data/com.termux/files/usr/share/applications/ghidra/ghidra.desktop",
+    "ghidra.desktop": "/data/data/com.termux/files/usr/share/applications/ghidra.desktop",
     "img/ghidra.png": "/data/data/com.termux/files/usr/share/applications/ghidra/img/ghidra.png"
   }
 }

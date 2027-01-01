@@ -1,6 +1,6 @@
 {
   "name": "herdr",
-  "version": "0.9.5-1",
+  "version": "0.9.5-2",
   "arch": "aarch64",
   "homepage": "https://github.com/herdrdev/herdr",
   "maintainer": "Ivam3 <https://t.me/Ivam3_Bot>",
@@ -14,6 +14,8 @@
   ],
   "description": "the runtime your coding agents live on - static binary for Termux (installs to $PREFIX/bin via postinst, always latest stable)",
   "files": {
-    "README.md": "/data/data/com.termux/files/usr/share/doc/herdr/README.md"
+      "herdr.desktop": "/data/data/com.termux/files/usr/share/applications/herdr.desktop",
+      "img/herdr.png": "/data/data/com.termux/files/usr/share/icons/ivam3/herdr.png",
+      "README.md": "/data/data/com.termux/files/usr/share/doc/herdr/README.md"
   }
 }

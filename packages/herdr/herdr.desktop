@@ -1,0 +1,29 @@
+[Desktop Entry]
+Version=1.0
+Name[eo]=herdr-terminal
+Name[es]=Terminal de herdr
+Name=Herdr Terminal
+Comment[en]=Herdr terminal
+Comment[es]=Terminal de herdr
+Comment=Herdr terminal
+Exec=herdr
+Icon=org.xfce.terminal
+Terminal=false
+Type=Application
+Categories=GTK;System;TerminalEmulator;
+StartupNotify=true
+Actions=preferences;
+
+[Desktop Entry]
+Name=Herdr Multiplexer Terminal
+Name[es]=Terminal Multiplexor de Herdr
+GenericName=Herdr
+Comment=the terminal multiplexer for runtime your coding agents live on
+Comment[es]=el multiplexor de terminal para ejecutar tus agentes de codificación
+Version=0.9.5
+Exec=xfce4-terminal --display=$DISPLAY -x "herdr"
+Icon=/data/data/com.termux/files/usr/share/icons/ivam3/herdr.png
+Terminal=false
+Type=Application
+Categories=System
+X-Desktop-File-Install-Version=0.9.5

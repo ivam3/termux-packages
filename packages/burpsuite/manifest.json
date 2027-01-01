@@ -12,6 +12,6 @@
     "lib/libjnidispatch.so": "/data/data/com.termux/files/usr/opt/burpsuite/lib/libjnidispatch.so",
     "lib/libudev.so": "/data/data/com.termux/files/usr/opt/burpsuite/lib/libudev.so",
     "img/burpsuite.png": "/data/data/com.termux/files/usr/share/applications/burpsuite/img/burpsuite.png",
-    "burpsuite.desktop": "/data/data/com.termux/files/usr/share/applications/burpsuite/burpsuite.desktop"
+    "burpsuite.desktop": "/data/data/com.termux/files/usr/share/applications/burpsuite.desktop"
   }
 }
