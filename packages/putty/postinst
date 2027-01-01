@@ -1,6 +1,15 @@
 #!/data/data/com.termux/files/usr/bin/bash
 IFS=$'\n\t'
-v='0.77' # https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html
+tmpFile=$(mktemp)
+
+# BETTING ON THE LATEST VERSION OF PUTTY
+curl -fsSL "https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html" -o $tmpFile
+if grep -q "Currently" $tmpFile; then
+    v=$(grep -oP 'Currently this is \K[0-9]+\.[0-9]+' $tmpFile)
+else 
+    v='0.85'
+fi 
+
 echo "Download PuTTY source code ..."
 curl -fsSL https://the.earth.li/~sgtatham/putty/latest/putty-$v.tar.gz -o ${TMPDIR}/putty-$v.tar.gz
 tar -xzvf ${TMPDIR}/putty-$v.tar.gz -C ${HOME}/.local/share/
